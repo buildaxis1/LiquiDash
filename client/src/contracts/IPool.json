@@ -2,6 +2,103 @@
   "contractName": "IPool",
   "abi": [
     {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "_newActivePoolAddress",
+          "type": "address"
+        }
+      ],
+      "name": "ActivePoolAddressChanged",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "_newBalance",
+          "type": "uint256"
+        }
+      ],
+      "name": "CLVBalanceUpdated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "_newDefaultPoolAddress",
+          "type": "address"
+        }
+      ],
+      "name": "DefaultPoolAddressChanged",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "_newBalance",
+          "type": "uint256"
+        }
+      ],
+      "name": "ETHBalanceUpdated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "_to",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "_amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "EtherSent",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "_newAddress",
+          "type": "address"
+        }
+      ],
+      "name": "PoolManagerAddressChanged",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "_newStabilityPoolAddress",
+          "type": "address"
+        }
+      ],
+      "name": "StabilityPoolAddressChanged",
+      "type": "event"
+    },
+    {
       "constant": true,
       "inputs": [],
       "name": "getETH",
@@ -47,6 +144,51 @@
       "type": "function"
     },
     {
+      "constant": true,
+      "inputs": [],
+      "name": "getActivePoolAddress",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "payable": false,
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "constant": true,
+      "inputs": [],
+      "name": "getStabilityPoolAddress",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "payable": false,
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "constant": true,
+      "inputs": [],
+      "name": "getDefaultPoolAddress",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "payable": false,
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
       "constant": false,
       "inputs": [
         {
@@ -56,6 +198,51 @@
         }
       ],
       "name": "setPoolManagerAddress",
+      "outputs": [],
+      "payable": false,
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "constant": false,
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_activePoolAddress",
+          "type": "address"
+        }
+      ],
+      "name": "setActivePoolAddress",
+      "outputs": [],
+      "payable": false,
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "constant": false,
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_stabilityPoolAddress",
+          "type": "address"
+        }
+      ],
+      "name": "setStabilityPoolAddress",
+      "outputs": [],
+      "payable": false,
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "constant": false,
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_defaultPoolAddress",
+          "type": "address"
+        }
+      ],
+      "name": "setDefaultPoolAddress",
       "outputs": [],
       "payable": false,
       "stateMutability": "nonpayable",
@@ -83,21 +270,6 @@
           "type": "bool"
         }
       ],
-      "payable": false,
-      "stateMutability": "nonpayable",
-      "type": "function"
-    },
-    {
-      "constant": false,
-      "inputs": [
-        {
-          "internalType": "uint256",
-          "name": "_amount",
-          "type": "uint256"
-        }
-      ],
-      "name": "increaseETH",
-      "outputs": [],
       "payable": false,
       "stateMutability": "nonpayable",
       "type": "function"
@@ -148,25 +320,25 @@
       "type": "function"
     }
   ],
-  "metadata": "{\"compiler\":{\"version\":\"0.5.12+commit.7709ece9\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"constant\":false,\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"_amount\",\"type\":\"uint256\"}],\"name\":\"decreaseCLV\",\"outputs\":[],\"payable\":false,\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getCLV\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getETH\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getPoolManagerAddress\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getRawETHBalance\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":false,\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"_amount\",\"type\":\"uint256\"}],\"name\":\"increaseCLV\",\"outputs\":[],\"payable\":false,\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"constant\":false,\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"_amount\",\"type\":\"uint256\"}],\"name\":\"increaseETH\",\"outputs\":[],\"payable\":false,\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"constant\":false,\"inputs\":[{\"internalType\":\"address payable\",\"name\":\"_account\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"_amount\",\"type\":\"uint256\"}],\"name\":\"sendETH\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"payable\":false,\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"constant\":false,\"inputs\":[{\"internalType\":\"address\",\"name\":\"_poolManagerAddress\",\"type\":\"address\"}],\"name\":\"setPoolManagerAddress\",\"outputs\":[],\"payable\":false,\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"methods\":{}},\"userdoc\":{\"methods\":{}}},\"settings\":{\"compilationTarget\":{\"/C/Users/Administrator/Desktop/Cleverage/contracts/IPool.sol\":\"IPool\"},\"evmVersion\":\"petersburg\",\"libraries\":{},\"optimizer\":{\"enabled\":false,\"runs\":200},\"remappings\":[]},\"sources\":{\"/C/Users/Administrator/Desktop/Cleverage/contracts/IPool.sol\":{\"keccak256\":\"0xd86bd9be11e52bbd1b92b149de7cc4db087f33df93fe174df3f7f52f33d7bef9\",\"urls\":[\"bzz-raw://14f7009c9b13f4bfe1cd394b1619ce0c664335a4a0ea795e2d84e7a56e046994\",\"dweb:/ipfs/QmXk5StCawTS944WecBHAGmpsXWn2uhDT2jsb6SceAoWnT\"]}},\"version\":1}",
+  "metadata": "{\"compiler\":{\"version\":\"0.5.12+commit.7709ece9\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"_newActivePoolAddress\",\"type\":\"address\"}],\"name\":\"ActivePoolAddressChanged\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"_newBalance\",\"type\":\"uint256\"}],\"name\":\"CLVBalanceUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"_newDefaultPoolAddress\",\"type\":\"address\"}],\"name\":\"DefaultPoolAddressChanged\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"_newBalance\",\"type\":\"uint256\"}],\"name\":\"ETHBalanceUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"_to\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"_amount\",\"type\":\"uint256\"}],\"name\":\"EtherSent\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"_newAddress\",\"type\":\"address\"}],\"name\":\"PoolManagerAddressChanged\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"_newStabilityPoolAddress\",\"type\":\"address\"}],\"name\":\"StabilityPoolAddressChanged\",\"type\":\"event\"},{\"constant\":false,\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"_amount\",\"type\":\"uint256\"}],\"name\":\"decreaseCLV\",\"outputs\":[],\"payable\":false,\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getActivePoolAddress\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getCLV\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getDefaultPoolAddress\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getETH\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getPoolManagerAddress\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getRawETHBalance\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":true,\"inputs\":[],\"name\":\"getStabilityPoolAddress\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"payable\":false,\"stateMutability\":\"view\",\"type\":\"function\"},{\"constant\":false,\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"_amount\",\"type\":\"uint256\"}],\"name\":\"increaseCLV\",\"outputs\":[],\"payable\":false,\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"constant\":false,\"inputs\":[{\"internalType\":\"address payable\",\"name\":\"_account\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"_amount\",\"type\":\"uint256\"}],\"name\":\"sendETH\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"payable\":false,\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"constant\":false,\"inputs\":[{\"internalType\":\"address\",\"name\":\"_activePoolAddress\",\"type\":\"address\"}],\"name\":\"setActivePoolAddress\",\"outputs\":[],\"payable\":false,\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"constant\":false,\"inputs\":[{\"internalType\":\"address\",\"name\":\"_defaultPoolAddress\",\"type\":\"address\"}],\"name\":\"setDefaultPoolAddress\",\"outputs\":[],\"payable\":false,\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"constant\":false,\"inputs\":[{\"internalType\":\"address\",\"name\":\"_poolManagerAddress\",\"type\":\"address\"}],\"name\":\"setPoolManagerAddress\",\"outputs\":[],\"payable\":false,\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"constant\":false,\"inputs\":[{\"internalType\":\"address\",\"name\":\"_stabilityPoolAddress\",\"type\":\"address\"}],\"name\":\"setStabilityPoolAddress\",\"outputs\":[],\"payable\":false,\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"methods\":{}},\"userdoc\":{\"methods\":{}}},\"settings\":{\"compilationTarget\":{\"/C/Users/Administrator/Desktop/Cleverage/contracts/IPool.sol\":\"IPool\"},\"evmVersion\":\"petersburg\",\"libraries\":{},\"optimizer\":{\"enabled\":false,\"runs\":200},\"remappings\":[]},\"sources\":{\"/C/Users/Administrator/Desktop/Cleverage/contracts/IPool.sol\":{\"keccak256\":\"0xc5182e8a4795fe679b62470714676e85f00275ca05e516040059c1f6da1ad005\",\"urls\":[\"bzz-raw://d0f3f3da80ec0f13bbf7ec815e4697f5d2e43845a06df575d0740fc0ba00c9aa\",\"dweb:/ipfs/QmYabwVqkP4iDyXZHevD7obSy6zFuG4KxEeg9C2zagUtei\"]}},\"version\":1}",
   "bytecode": "0x",
   "deployedBytecode": "0x",
   "sourceMap": "",
   "deployedSourceMap": "",
-  "source": "pragma solidity ^0.5.11;\r\n\r\n// Common interface for the ETH/CLV pools.\r\ninterface IPool {\r\n    \r\n    function getETH() external view returns(uint);\r\n    \r\n    function getCLV() external view returns(uint);\r\n    \r\n    function getPoolManagerAddress() external view returns(address);\r\n\r\n    function setPoolManagerAddress(address _poolManagerAddress) external;\r\n\r\n    function sendETH(address payable _account, uint _amount) external returns(bool);\r\n\r\n     function increaseETH(uint _amount) external;\r\n\r\n    function increaseCLV(uint _amount) external;\r\n\r\n    function decreaseCLV(uint _amount) external;\r\n\r\n    function getRawETHBalance() external view returns(uint);\r\n}",
+  "source": "pragma solidity ^0.5.11;\r\n\r\n// Common interface for the ETH/CLV pools.\r\ninterface IPool {\r\n    \r\n    // Events\r\n    event ETHBalanceUpdated(uint _newBalance);\r\n\r\n    event CLVBalanceUpdated(uint _newBalance);\r\n\r\n    event PoolManagerAddressChanged(address _newAddress);\r\n\r\n    event ActivePoolAddressChanged(address _newActivePoolAddress);\r\n\r\n    event DefaultPoolAddressChanged(address _newDefaultPoolAddress);\r\n\r\n    event StabilityPoolAddressChanged(address _newStabilityPoolAddress);\r\n\r\n    event EtherSent(address _to, uint _amount);\r\n\r\n    // Functions\r\n    function getETH() external view returns(uint);\r\n    \r\n    function getCLV() external view returns(uint);\r\n    \r\n    function getPoolManagerAddress() external view returns(address);\r\n    \r\n    function getActivePoolAddress() external view returns(address);\r\n\r\n    function getStabilityPoolAddress() external view returns(address);\r\n\r\n    function getDefaultPoolAddress() external view returns(address);\r\n\r\n    function setPoolManagerAddress(address _poolManagerAddress) external;\r\n\r\n    function setActivePoolAddress(address _activePoolAddress) external;\r\n\r\n    function setStabilityPoolAddress(address _stabilityPoolAddress) external;\r\n\r\n    function setDefaultPoolAddress(address _defaultPoolAddress) external;\r\n    \r\n    function sendETH(address payable _account, uint _amount) external returns(bool);\r\n\r\n    // function increaseETH(uint _amount) external;\r\n\r\n    function increaseCLV(uint _amount) external;\r\n\r\n    function decreaseCLV(uint _amount) external;\r\n\r\n    function getRawETHBalance() external view returns(uint);\r\n}",
   "sourcePath": "C:\\Users\\Administrator\\Desktop\\Cleverage\\contracts\\IPool.sol",
   "ast": {
     "absolutePath": "/C/Users/Administrator/Desktop/Cleverage/contracts/IPool.sol",
     "exportedSymbols": {
       "IPool": [
-        2493
+        3092
       ]
     },
-    "id": 2494,
+    "id": 3093,
     "nodeType": "SourceUnit",
     "nodes": [
       {
-        "id": 2443,
+        "id": 2987,
         "literals": [
           "solidity",
           "^",
@@ -182,39 +354,365 @@
         "contractKind": "interface",
         "documentation": null,
         "fullyImplemented": false,
-        "id": 2493,
+        "id": 3092,
         "linearizedBaseContracts": [
-          2493
+          3092
         ],
         "name": "IPool",
         "nodeType": "ContractDefinition",
         "nodes": [
           {
+            "anonymous": false,
+            "documentation": null,
+            "id": 2991,
+            "name": "ETHBalanceUpdated",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 2990,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 2989,
+                  "indexed": false,
+                  "name": "_newBalance",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 2991,
+                  "src": "140:16:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint256",
+                    "typeString": "uint256"
+                  },
+                  "typeName": {
+                    "id": 2988,
+                    "name": "uint",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "140:4:6",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint256",
+                      "typeString": "uint256"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "139:18:6"
+            },
+            "src": "116:42:6"
+          },
+          {
+            "anonymous": false,
+            "documentation": null,
+            "id": 2995,
+            "name": "CLVBalanceUpdated",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 2994,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 2993,
+                  "indexed": false,
+                  "name": "_newBalance",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 2995,
+                  "src": "190:16:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint256",
+                    "typeString": "uint256"
+                  },
+                  "typeName": {
+                    "id": 2992,
+                    "name": "uint",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "190:4:6",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint256",
+                      "typeString": "uint256"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "189:18:6"
+            },
+            "src": "166:42:6"
+          },
+          {
+            "anonymous": false,
+            "documentation": null,
+            "id": 2999,
+            "name": "PoolManagerAddressChanged",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 2998,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 2997,
+                  "indexed": false,
+                  "name": "_newAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 2999,
+                  "src": "248:19:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 2996,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "248:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "247:21:6"
+            },
+            "src": "216:53:6"
+          },
+          {
+            "anonymous": false,
+            "documentation": null,
+            "id": 3003,
+            "name": "ActivePoolAddressChanged",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 3002,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3001,
+                  "indexed": false,
+                  "name": "_newActivePoolAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3003,
+                  "src": "308:29:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3000,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "308:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "307:31:6"
+            },
+            "src": "277:62:6"
+          },
+          {
+            "anonymous": false,
+            "documentation": null,
+            "id": 3007,
+            "name": "DefaultPoolAddressChanged",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 3006,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3005,
+                  "indexed": false,
+                  "name": "_newDefaultPoolAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3007,
+                  "src": "379:30:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3004,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "379:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "378:32:6"
+            },
+            "src": "347:64:6"
+          },
+          {
+            "anonymous": false,
+            "documentation": null,
+            "id": 3011,
+            "name": "StabilityPoolAddressChanged",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 3010,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3009,
+                  "indexed": false,
+                  "name": "_newStabilityPoolAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3011,
+                  "src": "453:32:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3008,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "453:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "452:34:6"
+            },
+            "src": "419:68:6"
+          },
+          {
+            "anonymous": false,
+            "documentation": null,
+            "id": 3017,
+            "name": "EtherSent",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 3016,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3013,
+                  "indexed": false,
+                  "name": "_to",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3017,
+                  "src": "511:11:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3012,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "511:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3015,
+                  "indexed": false,
+                  "name": "_amount",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3017,
+                  "src": "524:12:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint256",
+                    "typeString": "uint256"
+                  },
+                  "typeName": {
+                    "id": 3014,
+                    "name": "uint",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "524:4:6",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint256",
+                      "typeString": "uint256"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "510:27:6"
+            },
+            "src": "495:43:6"
+          },
+          {
             "body": null,
             "documentation": null,
-            "id": 2448,
+            "id": 3022,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "getETH",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2444,
+              "id": 3018,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "116:2:6"
+              "src": "579:2:6"
             },
             "returnParameters": {
-              "id": 2447,
+              "id": 3021,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2446,
+                  "id": 3020,
                   "name": "",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2448,
-                  "src": "141:4:6",
+                  "scope": 3022,
+                  "src": "604:4:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -222,10 +720,10 @@
                     "typeString": "uint256"
                   },
                   "typeName": {
-                    "id": 2445,
+                    "id": 3019,
                     "name": "uint",
                     "nodeType": "ElementaryTypeName",
-                    "src": "141:4:6",
+                    "src": "604:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_uint256",
                       "typeString": "uint256"
@@ -235,10 +733,10 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "140:6:6"
+              "src": "603:6:6"
             },
-            "scope": 2493,
-            "src": "101:46:6",
+            "scope": 3092,
+            "src": "564:46:6",
             "stateMutability": "view",
             "superFunction": null,
             "visibility": "external"
@@ -246,29 +744,29 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2453,
+            "id": 3027,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "getCLV",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2449,
+              "id": 3023,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "174:2:6"
+              "src": "637:2:6"
             },
             "returnParameters": {
-              "id": 2452,
+              "id": 3026,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2451,
+                  "id": 3025,
                   "name": "",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2453,
-                  "src": "199:4:6",
+                  "scope": 3027,
+                  "src": "662:4:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -276,10 +774,10 @@
                     "typeString": "uint256"
                   },
                   "typeName": {
-                    "id": 2450,
+                    "id": 3024,
                     "name": "uint",
                     "nodeType": "ElementaryTypeName",
-                    "src": "199:4:6",
+                    "src": "662:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_uint256",
                       "typeString": "uint256"
@@ -289,10 +787,10 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "198:6:6"
+              "src": "661:6:6"
             },
-            "scope": 2493,
-            "src": "159:46:6",
+            "scope": 3092,
+            "src": "622:46:6",
             "stateMutability": "view",
             "superFunction": null,
             "visibility": "external"
@@ -300,29 +798,29 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2458,
+            "id": 3032,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "getPoolManagerAddress",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2454,
+              "id": 3028,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "247:2:6"
+              "src": "710:2:6"
             },
             "returnParameters": {
-              "id": 2457,
+              "id": 3031,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2456,
+                  "id": 3030,
                   "name": "",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2458,
-                  "src": "272:7:6",
+                  "scope": 3032,
+                  "src": "735:7:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -330,10 +828,10 @@
                     "typeString": "address"
                   },
                   "typeName": {
-                    "id": 2455,
+                    "id": 3029,
                     "name": "address",
                     "nodeType": "ElementaryTypeName",
-                    "src": "272:7:6",
+                    "src": "735:7:6",
                     "stateMutability": "nonpayable",
                     "typeDescriptions": {
                       "typeIdentifier": "t_address",
@@ -344,10 +842,10 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "271:9:6"
+              "src": "734:9:6"
             },
-            "scope": 2493,
-            "src": "217:64:6",
+            "scope": 3092,
+            "src": "680:64:6",
             "stateMutability": "view",
             "superFunction": null,
             "visibility": "external"
@@ -355,23 +853,29 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2463,
+            "id": 3037,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
-            "name": "setPoolManagerAddress",
+            "name": "getActivePoolAddress",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2461,
+              "id": 3033,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "785:2:6"
+            },
+            "returnParameters": {
+              "id": 3036,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2460,
-                  "name": "_poolManagerAddress",
+                  "id": 3035,
+                  "name": "",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2463,
-                  "src": "320:27:6",
+                  "scope": 3037,
+                  "src": "810:7:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -379,10 +883,10 @@
                     "typeString": "address"
                   },
                   "typeName": {
-                    "id": 2459,
+                    "id": 3034,
                     "name": "address",
                     "nodeType": "ElementaryTypeName",
-                    "src": "320:7:6",
+                    "src": "810:7:6",
                     "stateMutability": "nonpayable",
                     "typeDescriptions": {
                       "typeIdentifier": "t_address",
@@ -393,16 +897,175 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "319:29:6"
+              "src": "809:9:6"
             },
-            "returnParameters": {
-              "id": 2462,
+            "scope": 3092,
+            "src": "756:63:6",
+            "stateMutability": "view",
+            "superFunction": null,
+            "visibility": "external"
+          },
+          {
+            "body": null,
+            "documentation": null,
+            "id": 3042,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "getStabilityPoolAddress",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 3038,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "357:0:6"
+              "src": "859:2:6"
             },
-            "scope": 2493,
-            "src": "289:69:6",
+            "returnParameters": {
+              "id": 3041,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3040,
+                  "name": "",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3042,
+                  "src": "884:7:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3039,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "884:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "883:9:6"
+            },
+            "scope": 3092,
+            "src": "827:66:6",
+            "stateMutability": "view",
+            "superFunction": null,
+            "visibility": "external"
+          },
+          {
+            "body": null,
+            "documentation": null,
+            "id": 3047,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "getDefaultPoolAddress",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 3043,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "931:2:6"
+            },
+            "returnParameters": {
+              "id": 3046,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3045,
+                  "name": "",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3047,
+                  "src": "956:7:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3044,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "956:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "955:9:6"
+            },
+            "scope": 3092,
+            "src": "901:64:6",
+            "stateMutability": "view",
+            "superFunction": null,
+            "visibility": "external"
+          },
+          {
+            "body": null,
+            "documentation": null,
+            "id": 3052,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "setPoolManagerAddress",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 3050,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3049,
+                  "name": "_poolManagerAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3052,
+                  "src": "1004:27:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3048,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1004:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1003:29:6"
+            },
+            "returnParameters": {
+              "id": 3051,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1041:0:6"
+            },
+            "scope": 3092,
+            "src": "973:69:6",
             "stateMutability": "nonpayable",
             "superFunction": null,
             "visibility": "external"
@@ -410,23 +1073,188 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2472,
+            "id": 3057,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "setActivePoolAddress",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 3055,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3054,
+                  "name": "_activePoolAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3057,
+                  "src": "1080:26:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3053,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1080:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1079:28:6"
+            },
+            "returnParameters": {
+              "id": 3056,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1116:0:6"
+            },
+            "scope": 3092,
+            "src": "1050:67:6",
+            "stateMutability": "nonpayable",
+            "superFunction": null,
+            "visibility": "external"
+          },
+          {
+            "body": null,
+            "documentation": null,
+            "id": 3062,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "setStabilityPoolAddress",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 3060,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3059,
+                  "name": "_stabilityPoolAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3062,
+                  "src": "1158:29:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3058,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1158:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1157:31:6"
+            },
+            "returnParameters": {
+              "id": 3061,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1197:0:6"
+            },
+            "scope": 3092,
+            "src": "1125:73:6",
+            "stateMutability": "nonpayable",
+            "superFunction": null,
+            "visibility": "external"
+          },
+          {
+            "body": null,
+            "documentation": null,
+            "id": 3067,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "setDefaultPoolAddress",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 3065,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3064,
+                  "name": "_defaultPoolAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3067,
+                  "src": "1237:27:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3063,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1237:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1236:29:6"
+            },
+            "returnParameters": {
+              "id": 3066,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1274:0:6"
+            },
+            "scope": 3092,
+            "src": "1206:69:6",
+            "stateMutability": "nonpayable",
+            "superFunction": null,
+            "visibility": "external"
+          },
+          {
+            "body": null,
+            "documentation": null,
+            "id": 3076,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "sendETH",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2468,
+              "id": 3072,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2465,
+                  "id": 3069,
                   "name": "_account",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2472,
-                  "src": "383:24:6",
+                  "scope": 3076,
+                  "src": "1304:24:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -434,10 +1262,10 @@
                     "typeString": "address payable"
                   },
                   "typeName": {
-                    "id": 2464,
+                    "id": 3068,
                     "name": "address",
                     "nodeType": "ElementaryTypeName",
-                    "src": "383:15:6",
+                    "src": "1304:15:6",
                     "stateMutability": "payable",
                     "typeDescriptions": {
                       "typeIdentifier": "t_address_payable",
@@ -449,11 +1277,11 @@
                 },
                 {
                   "constant": false,
-                  "id": 2467,
+                  "id": 3071,
                   "name": "_amount",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2472,
-                  "src": "409:12:6",
+                  "scope": 3076,
+                  "src": "1330:12:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -461,10 +1289,10 @@
                     "typeString": "uint256"
                   },
                   "typeName": {
-                    "id": 2466,
+                    "id": 3070,
                     "name": "uint",
                     "nodeType": "ElementaryTypeName",
-                    "src": "409:4:6",
+                    "src": "1330:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_uint256",
                       "typeString": "uint256"
@@ -474,19 +1302,19 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "382:40:6"
+              "src": "1303:40:6"
             },
             "returnParameters": {
-              "id": 2471,
+              "id": 3075,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2470,
+                  "id": 3074,
                   "name": "",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2472,
-                  "src": "440:4:6",
+                  "scope": 3076,
+                  "src": "1361:4:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -494,10 +1322,10 @@
                     "typeString": "bool"
                   },
                   "typeName": {
-                    "id": 2469,
+                    "id": 3073,
                     "name": "bool",
                     "nodeType": "ElementaryTypeName",
-                    "src": "440:4:6",
+                    "src": "1361:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_bool",
                       "typeString": "bool"
@@ -507,10 +1335,10 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "439:6:6"
+              "src": "1360:6:6"
             },
-            "scope": 2493,
-            "src": "366:80:6",
+            "scope": 3092,
+            "src": "1287:80:6",
             "stateMutability": "nonpayable",
             "superFunction": null,
             "visibility": "external"
@@ -518,77 +1346,23 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2477,
-            "implemented": false,
-            "kind": "function",
-            "modifiers": [],
-            "name": "increaseETH",
-            "nodeType": "FunctionDefinition",
-            "parameters": {
-              "id": 2475,
-              "nodeType": "ParameterList",
-              "parameters": [
-                {
-                  "constant": false,
-                  "id": 2474,
-                  "name": "_amount",
-                  "nodeType": "VariableDeclaration",
-                  "scope": 2477,
-                  "src": "476:12:6",
-                  "stateVariable": false,
-                  "storageLocation": "default",
-                  "typeDescriptions": {
-                    "typeIdentifier": "t_uint256",
-                    "typeString": "uint256"
-                  },
-                  "typeName": {
-                    "id": 2473,
-                    "name": "uint",
-                    "nodeType": "ElementaryTypeName",
-                    "src": "476:4:6",
-                    "typeDescriptions": {
-                      "typeIdentifier": "t_uint256",
-                      "typeString": "uint256"
-                    }
-                  },
-                  "value": null,
-                  "visibility": "internal"
-                }
-              ],
-              "src": "475:14:6"
-            },
-            "returnParameters": {
-              "id": 2476,
-              "nodeType": "ParameterList",
-              "parameters": [],
-              "src": "498:0:6"
-            },
-            "scope": 2493,
-            "src": "455:44:6",
-            "stateMutability": "nonpayable",
-            "superFunction": null,
-            "visibility": "external"
-          },
-          {
-            "body": null,
-            "documentation": null,
-            "id": 2482,
+            "id": 3081,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "increaseCLV",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2480,
+              "id": 3079,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2479,
+                  "id": 3078,
                   "name": "_amount",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2482,
-                  "src": "528:12:6",
+                  "scope": 3081,
+                  "src": "1451:12:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -596,10 +1370,10 @@
                     "typeString": "uint256"
                   },
                   "typeName": {
-                    "id": 2478,
+                    "id": 3077,
                     "name": "uint",
                     "nodeType": "ElementaryTypeName",
-                    "src": "528:4:6",
+                    "src": "1451:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_uint256",
                       "typeString": "uint256"
@@ -609,16 +1383,16 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "527:14:6"
+              "src": "1450:14:6"
             },
             "returnParameters": {
-              "id": 2481,
+              "id": 3080,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "550:0:6"
+              "src": "1473:0:6"
             },
-            "scope": 2493,
-            "src": "507:44:6",
+            "scope": 3092,
+            "src": "1430:44:6",
             "stateMutability": "nonpayable",
             "superFunction": null,
             "visibility": "external"
@@ -626,23 +1400,23 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2487,
+            "id": 3086,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "decreaseCLV",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2485,
+              "id": 3084,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2484,
+                  "id": 3083,
                   "name": "_amount",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2487,
-                  "src": "580:12:6",
+                  "scope": 3086,
+                  "src": "1503:12:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -650,10 +1424,10 @@
                     "typeString": "uint256"
                   },
                   "typeName": {
-                    "id": 2483,
+                    "id": 3082,
                     "name": "uint",
                     "nodeType": "ElementaryTypeName",
-                    "src": "580:4:6",
+                    "src": "1503:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_uint256",
                       "typeString": "uint256"
@@ -663,16 +1437,16 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "579:14:6"
+              "src": "1502:14:6"
             },
             "returnParameters": {
-              "id": 2486,
+              "id": 3085,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "602:0:6"
+              "src": "1525:0:6"
             },
-            "scope": 2493,
-            "src": "559:44:6",
+            "scope": 3092,
+            "src": "1482:44:6",
             "stateMutability": "nonpayable",
             "superFunction": null,
             "visibility": "external"
@@ -680,29 +1454,29 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2492,
+            "id": 3091,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "getRawETHBalance",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2488,
+              "id": 3087,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "636:2:6"
+              "src": "1559:2:6"
             },
             "returnParameters": {
-              "id": 2491,
+              "id": 3090,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2490,
+                  "id": 3089,
                   "name": "",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2492,
-                  "src": "661:4:6",
+                  "scope": 3091,
+                  "src": "1584:4:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -710,10 +1484,10 @@
                     "typeString": "uint256"
                   },
                   "typeName": {
-                    "id": 2489,
+                    "id": 3088,
                     "name": "uint",
                     "nodeType": "ElementaryTypeName",
-                    "src": "661:4:6",
+                    "src": "1584:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_uint256",
                       "typeString": "uint256"
@@ -723,33 +1497,33 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "660:6:6"
+              "src": "1583:6:6"
             },
-            "scope": 2493,
-            "src": "611:56:6",
+            "scope": 3092,
+            "src": "1534:56:6",
             "stateMutability": "view",
             "superFunction": null,
             "visibility": "external"
           }
         ],
-        "scope": 2494,
-        "src": "72:598:6"
+        "scope": 3093,
+        "src": "72:1521:6"
       }
     ],
-    "src": "0:670:6"
+    "src": "0:1593:6"
   },
   "legacyAST": {
     "absolutePath": "/C/Users/Administrator/Desktop/Cleverage/contracts/IPool.sol",
     "exportedSymbols": {
       "IPool": [
-        2493
+        3092
       ]
     },
-    "id": 2494,
+    "id": 3093,
     "nodeType": "SourceUnit",
     "nodes": [
       {
-        "id": 2443,
+        "id": 2987,
         "literals": [
           "solidity",
           "^",
@@ -765,39 +1539,365 @@
         "contractKind": "interface",
         "documentation": null,
         "fullyImplemented": false,
-        "id": 2493,
+        "id": 3092,
         "linearizedBaseContracts": [
-          2493
+          3092
         ],
         "name": "IPool",
         "nodeType": "ContractDefinition",
         "nodes": [
           {
+            "anonymous": false,
+            "documentation": null,
+            "id": 2991,
+            "name": "ETHBalanceUpdated",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 2990,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 2989,
+                  "indexed": false,
+                  "name": "_newBalance",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 2991,
+                  "src": "140:16:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint256",
+                    "typeString": "uint256"
+                  },
+                  "typeName": {
+                    "id": 2988,
+                    "name": "uint",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "140:4:6",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint256",
+                      "typeString": "uint256"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "139:18:6"
+            },
+            "src": "116:42:6"
+          },
+          {
+            "anonymous": false,
+            "documentation": null,
+            "id": 2995,
+            "name": "CLVBalanceUpdated",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 2994,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 2993,
+                  "indexed": false,
+                  "name": "_newBalance",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 2995,
+                  "src": "190:16:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint256",
+                    "typeString": "uint256"
+                  },
+                  "typeName": {
+                    "id": 2992,
+                    "name": "uint",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "190:4:6",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint256",
+                      "typeString": "uint256"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "189:18:6"
+            },
+            "src": "166:42:6"
+          },
+          {
+            "anonymous": false,
+            "documentation": null,
+            "id": 2999,
+            "name": "PoolManagerAddressChanged",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 2998,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 2997,
+                  "indexed": false,
+                  "name": "_newAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 2999,
+                  "src": "248:19:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 2996,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "248:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "247:21:6"
+            },
+            "src": "216:53:6"
+          },
+          {
+            "anonymous": false,
+            "documentation": null,
+            "id": 3003,
+            "name": "ActivePoolAddressChanged",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 3002,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3001,
+                  "indexed": false,
+                  "name": "_newActivePoolAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3003,
+                  "src": "308:29:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3000,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "308:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "307:31:6"
+            },
+            "src": "277:62:6"
+          },
+          {
+            "anonymous": false,
+            "documentation": null,
+            "id": 3007,
+            "name": "DefaultPoolAddressChanged",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 3006,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3005,
+                  "indexed": false,
+                  "name": "_newDefaultPoolAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3007,
+                  "src": "379:30:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3004,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "379:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "378:32:6"
+            },
+            "src": "347:64:6"
+          },
+          {
+            "anonymous": false,
+            "documentation": null,
+            "id": 3011,
+            "name": "StabilityPoolAddressChanged",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 3010,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3009,
+                  "indexed": false,
+                  "name": "_newStabilityPoolAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3011,
+                  "src": "453:32:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3008,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "453:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "452:34:6"
+            },
+            "src": "419:68:6"
+          },
+          {
+            "anonymous": false,
+            "documentation": null,
+            "id": 3017,
+            "name": "EtherSent",
+            "nodeType": "EventDefinition",
+            "parameters": {
+              "id": 3016,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3013,
+                  "indexed": false,
+                  "name": "_to",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3017,
+                  "src": "511:11:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3012,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "511:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 3015,
+                  "indexed": false,
+                  "name": "_amount",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3017,
+                  "src": "524:12:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_uint256",
+                    "typeString": "uint256"
+                  },
+                  "typeName": {
+                    "id": 3014,
+                    "name": "uint",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "524:4:6",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_uint256",
+                      "typeString": "uint256"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "510:27:6"
+            },
+            "src": "495:43:6"
+          },
+          {
             "body": null,
             "documentation": null,
-            "id": 2448,
+            "id": 3022,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "getETH",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2444,
+              "id": 3018,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "116:2:6"
+              "src": "579:2:6"
             },
             "returnParameters": {
-              "id": 2447,
+              "id": 3021,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2446,
+                  "id": 3020,
                   "name": "",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2448,
-                  "src": "141:4:6",
+                  "scope": 3022,
+                  "src": "604:4:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -805,10 +1905,10 @@
                     "typeString": "uint256"
                   },
                   "typeName": {
-                    "id": 2445,
+                    "id": 3019,
                     "name": "uint",
                     "nodeType": "ElementaryTypeName",
-                    "src": "141:4:6",
+                    "src": "604:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_uint256",
                       "typeString": "uint256"
@@ -818,10 +1918,10 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "140:6:6"
+              "src": "603:6:6"
             },
-            "scope": 2493,
-            "src": "101:46:6",
+            "scope": 3092,
+            "src": "564:46:6",
             "stateMutability": "view",
             "superFunction": null,
             "visibility": "external"
@@ -829,29 +1929,29 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2453,
+            "id": 3027,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "getCLV",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2449,
+              "id": 3023,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "174:2:6"
+              "src": "637:2:6"
             },
             "returnParameters": {
-              "id": 2452,
+              "id": 3026,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2451,
+                  "id": 3025,
                   "name": "",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2453,
-                  "src": "199:4:6",
+                  "scope": 3027,
+                  "src": "662:4:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -859,10 +1959,10 @@
                     "typeString": "uint256"
                   },
                   "typeName": {
-                    "id": 2450,
+                    "id": 3024,
                     "name": "uint",
                     "nodeType": "ElementaryTypeName",
-                    "src": "199:4:6",
+                    "src": "662:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_uint256",
                       "typeString": "uint256"
@@ -872,10 +1972,10 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "198:6:6"
+              "src": "661:6:6"
             },
-            "scope": 2493,
-            "src": "159:46:6",
+            "scope": 3092,
+            "src": "622:46:6",
             "stateMutability": "view",
             "superFunction": null,
             "visibility": "external"
@@ -883,29 +1983,29 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2458,
+            "id": 3032,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "getPoolManagerAddress",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2454,
+              "id": 3028,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "247:2:6"
+              "src": "710:2:6"
             },
             "returnParameters": {
-              "id": 2457,
+              "id": 3031,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2456,
+                  "id": 3030,
                   "name": "",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2458,
-                  "src": "272:7:6",
+                  "scope": 3032,
+                  "src": "735:7:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -913,10 +2013,10 @@
                     "typeString": "address"
                   },
                   "typeName": {
-                    "id": 2455,
+                    "id": 3029,
                     "name": "address",
                     "nodeType": "ElementaryTypeName",
-                    "src": "272:7:6",
+                    "src": "735:7:6",
                     "stateMutability": "nonpayable",
                     "typeDescriptions": {
                       "typeIdentifier": "t_address",
@@ -927,10 +2027,10 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "271:9:6"
+              "src": "734:9:6"
             },
-            "scope": 2493,
-            "src": "217:64:6",
+            "scope": 3092,
+            "src": "680:64:6",
             "stateMutability": "view",
             "superFunction": null,
             "visibility": "external"
@@ -938,23 +2038,29 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2463,
+            "id": 3037,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
-            "name": "setPoolManagerAddress",
+            "name": "getActivePoolAddress",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2461,
+              "id": 3033,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "785:2:6"
+            },
+            "returnParameters": {
+              "id": 3036,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2460,
-                  "name": "_poolManagerAddress",
+                  "id": 3035,
+                  "name": "",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2463,
-                  "src": "320:27:6",
+                  "scope": 3037,
+                  "src": "810:7:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -962,10 +2068,10 @@
                     "typeString": "address"
                   },
                   "typeName": {
-                    "id": 2459,
+                    "id": 3034,
                     "name": "address",
                     "nodeType": "ElementaryTypeName",
-                    "src": "320:7:6",
+                    "src": "810:7:6",
                     "stateMutability": "nonpayable",
                     "typeDescriptions": {
                       "typeIdentifier": "t_address",
@@ -976,16 +2082,175 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "319:29:6"
+              "src": "809:9:6"
             },
-            "returnParameters": {
-              "id": 2462,
+            "scope": 3092,
+            "src": "756:63:6",
+            "stateMutability": "view",
+            "superFunction": null,
+            "visibility": "external"
+          },
+          {
+            "body": null,
+            "documentation": null,
+            "id": 3042,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "getStabilityPoolAddress",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 3038,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "357:0:6"
+              "src": "859:2:6"
             },
-            "scope": 2493,
-            "src": "289:69:6",
+            "returnParameters": {
+              "id": 3041,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3040,
+                  "name": "",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3042,
+                  "src": "884:7:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3039,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "884:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "883:9:6"
+            },
+            "scope": 3092,
+            "src": "827:66:6",
+            "stateMutability": "view",
+            "superFunction": null,
+            "visibility": "external"
+          },
+          {
+            "body": null,
+            "documentation": null,
+            "id": 3047,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "getDefaultPoolAddress",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 3043,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "931:2:6"
+            },
+            "returnParameters": {
+              "id": 3046,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3045,
+                  "name": "",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3047,
+                  "src": "956:7:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3044,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "956:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "955:9:6"
+            },
+            "scope": 3092,
+            "src": "901:64:6",
+            "stateMutability": "view",
+            "superFunction": null,
+            "visibility": "external"
+          },
+          {
+            "body": null,
+            "documentation": null,
+            "id": 3052,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "setPoolManagerAddress",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 3050,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3049,
+                  "name": "_poolManagerAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3052,
+                  "src": "1004:27:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3048,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1004:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1003:29:6"
+            },
+            "returnParameters": {
+              "id": 3051,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1041:0:6"
+            },
+            "scope": 3092,
+            "src": "973:69:6",
             "stateMutability": "nonpayable",
             "superFunction": null,
             "visibility": "external"
@@ -993,23 +2258,188 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2472,
+            "id": 3057,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "setActivePoolAddress",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 3055,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3054,
+                  "name": "_activePoolAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3057,
+                  "src": "1080:26:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3053,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1080:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1079:28:6"
+            },
+            "returnParameters": {
+              "id": 3056,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1116:0:6"
+            },
+            "scope": 3092,
+            "src": "1050:67:6",
+            "stateMutability": "nonpayable",
+            "superFunction": null,
+            "visibility": "external"
+          },
+          {
+            "body": null,
+            "documentation": null,
+            "id": 3062,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "setStabilityPoolAddress",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 3060,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3059,
+                  "name": "_stabilityPoolAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3062,
+                  "src": "1158:29:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3058,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1158:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1157:31:6"
+            },
+            "returnParameters": {
+              "id": 3061,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1197:0:6"
+            },
+            "scope": 3092,
+            "src": "1125:73:6",
+            "stateMutability": "nonpayable",
+            "superFunction": null,
+            "visibility": "external"
+          },
+          {
+            "body": null,
+            "documentation": null,
+            "id": 3067,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "setDefaultPoolAddress",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 3065,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 3064,
+                  "name": "_defaultPoolAddress",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 3067,
+                  "src": "1237:27:6",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 3063,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1237:7:6",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "value": null,
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1236:29:6"
+            },
+            "returnParameters": {
+              "id": 3066,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1274:0:6"
+            },
+            "scope": 3092,
+            "src": "1206:69:6",
+            "stateMutability": "nonpayable",
+            "superFunction": null,
+            "visibility": "external"
+          },
+          {
+            "body": null,
+            "documentation": null,
+            "id": 3076,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "sendETH",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2468,
+              "id": 3072,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2465,
+                  "id": 3069,
                   "name": "_account",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2472,
-                  "src": "383:24:6",
+                  "scope": 3076,
+                  "src": "1304:24:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -1017,10 +2447,10 @@
                     "typeString": "address payable"
                   },
                   "typeName": {
-                    "id": 2464,
+                    "id": 3068,
                     "name": "address",
                     "nodeType": "ElementaryTypeName",
-                    "src": "383:15:6",
+                    "src": "1304:15:6",
                     "stateMutability": "payable",
                     "typeDescriptions": {
                       "typeIdentifier": "t_address_payable",
@@ -1032,11 +2462,11 @@
                 },
                 {
                   "constant": false,
-                  "id": 2467,
+                  "id": 3071,
                   "name": "_amount",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2472,
-                  "src": "409:12:6",
+                  "scope": 3076,
+                  "src": "1330:12:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -1044,10 +2474,10 @@
                     "typeString": "uint256"
                   },
                   "typeName": {
-                    "id": 2466,
+                    "id": 3070,
                     "name": "uint",
                     "nodeType": "ElementaryTypeName",
-                    "src": "409:4:6",
+                    "src": "1330:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_uint256",
                       "typeString": "uint256"
@@ -1057,19 +2487,19 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "382:40:6"
+              "src": "1303:40:6"
             },
             "returnParameters": {
-              "id": 2471,
+              "id": 3075,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2470,
+                  "id": 3074,
                   "name": "",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2472,
-                  "src": "440:4:6",
+                  "scope": 3076,
+                  "src": "1361:4:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -1077,10 +2507,10 @@
                     "typeString": "bool"
                   },
                   "typeName": {
-                    "id": 2469,
+                    "id": 3073,
                     "name": "bool",
                     "nodeType": "ElementaryTypeName",
-                    "src": "440:4:6",
+                    "src": "1361:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_bool",
                       "typeString": "bool"
@@ -1090,10 +2520,10 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "439:6:6"
+              "src": "1360:6:6"
             },
-            "scope": 2493,
-            "src": "366:80:6",
+            "scope": 3092,
+            "src": "1287:80:6",
             "stateMutability": "nonpayable",
             "superFunction": null,
             "visibility": "external"
@@ -1101,77 +2531,23 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2477,
-            "implemented": false,
-            "kind": "function",
-            "modifiers": [],
-            "name": "increaseETH",
-            "nodeType": "FunctionDefinition",
-            "parameters": {
-              "id": 2475,
-              "nodeType": "ParameterList",
-              "parameters": [
-                {
-                  "constant": false,
-                  "id": 2474,
-                  "name": "_amount",
-                  "nodeType": "VariableDeclaration",
-                  "scope": 2477,
-                  "src": "476:12:6",
-                  "stateVariable": false,
-                  "storageLocation": "default",
-                  "typeDescriptions": {
-                    "typeIdentifier": "t_uint256",
-                    "typeString": "uint256"
-                  },
-                  "typeName": {
-                    "id": 2473,
-                    "name": "uint",
-                    "nodeType": "ElementaryTypeName",
-                    "src": "476:4:6",
-                    "typeDescriptions": {
-                      "typeIdentifier": "t_uint256",
-                      "typeString": "uint256"
-                    }
-                  },
-                  "value": null,
-                  "visibility": "internal"
-                }
-              ],
-              "src": "475:14:6"
-            },
-            "returnParameters": {
-              "id": 2476,
-              "nodeType": "ParameterList",
-              "parameters": [],
-              "src": "498:0:6"
-            },
-            "scope": 2493,
-            "src": "455:44:6",
-            "stateMutability": "nonpayable",
-            "superFunction": null,
-            "visibility": "external"
-          },
-          {
-            "body": null,
-            "documentation": null,
-            "id": 2482,
+            "id": 3081,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "increaseCLV",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2480,
+              "id": 3079,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2479,
+                  "id": 3078,
                   "name": "_amount",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2482,
-                  "src": "528:12:6",
+                  "scope": 3081,
+                  "src": "1451:12:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -1179,10 +2555,10 @@
                     "typeString": "uint256"
                   },
                   "typeName": {
-                    "id": 2478,
+                    "id": 3077,
                     "name": "uint",
                     "nodeType": "ElementaryTypeName",
-                    "src": "528:4:6",
+                    "src": "1451:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_uint256",
                       "typeString": "uint256"
@@ -1192,16 +2568,16 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "527:14:6"
+              "src": "1450:14:6"
             },
             "returnParameters": {
-              "id": 2481,
+              "id": 3080,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "550:0:6"
+              "src": "1473:0:6"
             },
-            "scope": 2493,
-            "src": "507:44:6",
+            "scope": 3092,
+            "src": "1430:44:6",
             "stateMutability": "nonpayable",
             "superFunction": null,
             "visibility": "external"
@@ -1209,23 +2585,23 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2487,
+            "id": 3086,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "decreaseCLV",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2485,
+              "id": 3084,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2484,
+                  "id": 3083,
                   "name": "_amount",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2487,
-                  "src": "580:12:6",
+                  "scope": 3086,
+                  "src": "1503:12:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -1233,10 +2609,10 @@
                     "typeString": "uint256"
                   },
                   "typeName": {
-                    "id": 2483,
+                    "id": 3082,
                     "name": "uint",
                     "nodeType": "ElementaryTypeName",
-                    "src": "580:4:6",
+                    "src": "1503:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_uint256",
                       "typeString": "uint256"
@@ -1246,16 +2622,16 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "579:14:6"
+              "src": "1502:14:6"
             },
             "returnParameters": {
-              "id": 2486,
+              "id": 3085,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "602:0:6"
+              "src": "1525:0:6"
             },
-            "scope": 2493,
-            "src": "559:44:6",
+            "scope": 3092,
+            "src": "1482:44:6",
             "stateMutability": "nonpayable",
             "superFunction": null,
             "visibility": "external"
@@ -1263,29 +2639,29 @@
           {
             "body": null,
             "documentation": null,
-            "id": 2492,
+            "id": 3091,
             "implemented": false,
             "kind": "function",
             "modifiers": [],
             "name": "getRawETHBalance",
             "nodeType": "FunctionDefinition",
             "parameters": {
-              "id": 2488,
+              "id": 3087,
               "nodeType": "ParameterList",
               "parameters": [],
-              "src": "636:2:6"
+              "src": "1559:2:6"
             },
             "returnParameters": {
-              "id": 2491,
+              "id": 3090,
               "nodeType": "ParameterList",
               "parameters": [
                 {
                   "constant": false,
-                  "id": 2490,
+                  "id": 3089,
                   "name": "",
                   "nodeType": "VariableDeclaration",
-                  "scope": 2492,
-                  "src": "661:4:6",
+                  "scope": 3091,
+                  "src": "1584:4:6",
                   "stateVariable": false,
                   "storageLocation": "default",
                   "typeDescriptions": {
@@ -1293,10 +2669,10 @@
                     "typeString": "uint256"
                   },
                   "typeName": {
-                    "id": 2489,
+                    "id": 3088,
                     "name": "uint",
                     "nodeType": "ElementaryTypeName",
-                    "src": "661:4:6",
+                    "src": "1584:4:6",
                     "typeDescriptions": {
                       "typeIdentifier": "t_uint256",
                       "typeString": "uint256"
@@ -1306,20 +2682,20 @@
                   "visibility": "internal"
                 }
               ],
-              "src": "660:6:6"
+              "src": "1583:6:6"
             },
-            "scope": 2493,
-            "src": "611:56:6",
+            "scope": 3092,
+            "src": "1534:56:6",
             "stateMutability": "view",
             "superFunction": null,
             "visibility": "external"
           }
         ],
-        "scope": 2494,
-        "src": "72:598:6"
+        "scope": 3093,
+        "src": "72:1521:6"
       }
     ],
-    "src": "0:670:6"
+    "src": "0:1593:6"
   },
   "compiler": {
     "name": "solc",
@@ -1327,7 +2703,7 @@
   },
   "networks": {},
   "schemaVersion": "3.0.19",
-  "updatedAt": "2019-12-10T20:45:08.784Z",
+  "updatedAt": "2019-12-14T10:18:26.413Z",
   "devdoc": {
     "methods": {}
   },
