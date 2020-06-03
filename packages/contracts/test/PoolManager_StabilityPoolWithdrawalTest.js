@@ -42,7 +42,7 @@ contract('PoolManager', async accounts => {
 
   let gasPriceInWei
 
-  describe("Stability Pool Withdrawal Mechanism", async () => {
+  describe("Stability Pool Withdrawal", async () => {
 
     before(async () => {
       gasPriceInWei = await web3.eth.getGasPrice()
@@ -69,8 +69,10 @@ contract('PoolManager', async accounts => {
 
     // --- Compounding tests ---
 
+    // --- withdrawFromSP()
+
     // --- Identical deposits, identical liquidation amounts---
-    it("Compounding: Depositors with equal initial deposit withdraw correct compounded deposit and ETH Gain after one liquidation", async () => {
+    it("withdrawFromSP(): Depositors with equal initial deposit withdraw correct compounded deposit and ETH Gain after one liquidation", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -90,7 +92,7 @@ contract('PoolManager', async accounts => {
       // Defaulter liquidated
       await cdpManager.liquidate(defaulter_1, { from: owner });
 
-      // Check depositors' compounded deposit is 33.33 CLV and ETH Gain is 0.33 ETH
+      // Check depositors' compounded deposit is 66.66 CLV and ETH Gain is 0.33 ETH
       const txA = await poolManager.withdrawFromSP(moneyVals._100e18, { from: alice })
       const txB = await poolManager.withdrawFromSP(moneyVals._100e18, { from: bob })
       const txC = await poolManager.withdrawFromSP(moneyVals._100e18, { from: carol })
@@ -109,7 +111,7 @@ contract('PoolManager', async accounts => {
       assert.isAtMost(getDifference(carol_ETHWithdrawn, '333333333333333333'), 1000)
     })
 
-    it("Compounding: Depositors with equal initial deposit withdraw correct compounded deposit and ETH Gain after two identical liquidations", async () => {
+    it("withdrawFromSP(): Depositors with equal initial deposit withdraw correct compounded deposit and ETH Gain after two identical liquidations", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -151,7 +153,7 @@ contract('PoolManager', async accounts => {
       assert.isAtMost(getDifference(carol_ETHWithdrawn, '666666666666666666'), 1000)
     })
 
-    it("Compounding:  Depositors with equal initial deposit withdraw correct compounded deposit and ETH Gain after three identical liquidations", async () => {
+    it("withdrawFromSP():  Depositors with equal initial deposit withdraw correct compounded deposit and ETH Gain after three identical liquidations", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -197,7 +199,7 @@ contract('PoolManager', async accounts => {
     })
 
     // --- Identical deposits, increasing liquidation amounts ---
-    it("Compounding: Depositors with equal initial deposit withdraw correct compounded deposit and ETH Gain after two liquidations of increasing CLV", async () => {
+    it("withdrawFromSP(): Depositors with equal initial deposit withdraw correct compounded deposit and ETH Gain after two liquidations of increasing CLV", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -239,7 +241,7 @@ contract('PoolManager', async accounts => {
       assert.isAtMost(getDifference(carol_ETHWithdrawn, '100000000000000000'), 1000)
     })
 
-    it("Compounding: Depositors with equal initial deposit withdraw correct compounded deposit and ETH Gain after three liquidations of increasing CLV", async () => {
+    it("withdrawFromSP(): Depositors with equal initial deposit withdraw correct compounded deposit and ETH Gain after three liquidations of increasing CLV", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -285,7 +287,7 @@ contract('PoolManager', async accounts => {
     })
 
     // --- Increasing deposits, identical liquidation amounts ---
-    it("Compounding: Depositors with varying deposits withdraw correct compounded deposit and ETH Gain after two identical liquidations", async () => {
+    it("withdrawFromSP(): Depositors with varying deposits withdraw correct compounded deposit and ETH Gain after two identical liquidations", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -331,7 +333,7 @@ contract('PoolManager', async accounts => {
       assert.isAtMost(getDifference(carol_ETHWithdrawn, '1000000000000000000'), 1000)
     })
 
-    it("Compounding: Depositors with varying deposits withdraw correct compounded deposit and ETH Gain after three identical liquidations", async () => {
+    it("withdrawFromSP(): Depositors with varying deposits withdraw correct compounded deposit and ETH Gain after three identical liquidations", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -381,7 +383,7 @@ contract('PoolManager', async accounts => {
     })
 
     // --- Varied depoosits and varied liquidation amount ---
-    it("Compounding: Depositors with varying deposits withdraw correct compounded deposit and ETH Gain after three varying liquidations", async () => {
+    it("withdrawFromSP(): Depositors with varying deposits withdraw correct compounded deposit and ETH Gain after three varying liquidations", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -441,7 +443,7 @@ contract('PoolManager', async accounts => {
 
     // --- Deposit enters at t > 0
 
-    it("Compounding, A, B, C Deposit -> 2 liquidations -> D deposits -> 1 liquidation. All deposits and liquidations = 100 CLV.  A, B, C, D withdraw correct CLV deposit and ETH Gain", async () => {
+    it("withdrawFromSP(): A, B, C Deposit -> 2 liquidations -> D deposits -> 1 liquidation. All deposits and liquidations = 100 CLV.  A, B, C, D withdraw correct CLV deposit and ETH Gain", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -497,7 +499,7 @@ contract('PoolManager', async accounts => {
       assert.isAtMost(getDifference(dennis_ETHWithdrawn, '500000000000000000'), 1000)
     })
 
-    it("Compounding, A, B, C Deposit -> 2 liquidations -> D deposits -> 2 liquidations. All deposits and liquidations = 100 CLV.  A, B, C, D withdraw correct CLV deposit and ETH Gain", async () => {
+    it("withdrawFromSP(): A, B, C Deposit -> 2 liquidations -> D deposits -> 2 liquidations. All deposits and liquidations = 100 CLV.  A, B, C, D withdraw correct CLV deposit and ETH Gain", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -554,7 +556,7 @@ contract('PoolManager', async accounts => {
       assert.isAtMost(getDifference(dennis_ETHWithdrawn, moneyVals._1_Ether), 1000)
     })
 
-    it("Compounding, A, B, C Deposit -> 2 liquidations -> D deposits -> 2 liquidations. Various deposit and liquidation vals.  A, B, C, D withdraw correct CLV deposit and ETH Gain", async () => {
+    it("withdrawFromSP(): A, B, C Deposit -> 2 liquidations -> D deposits -> 2 liquidations. Various deposit and liquidation vals.  A, B, C, D withdraw correct CLV deposit and ETH Gain", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -627,7 +629,7 @@ contract('PoolManager', async accounts => {
 
     // --- Depositor leaves ---
 
-    it("Compounding, A, B, C, D deposit -> 2 liquidations -> D withdraws -> 2 liquidations. All deposits and liquidations = 100 CLV.  A, B, C, D withdraw correct CLV deposit and ETH Gain", async () => {
+    it("withdrawFromSP(): A, B, C, D deposit -> 2 liquidations -> D withdraws -> 2 liquidations. All deposits and liquidations = 100 CLV.  A, B, C, D withdraw correct CLV deposit and ETH Gain", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -683,7 +685,7 @@ contract('PoolManager', async accounts => {
       assert.isAtMost(getDifference(carol_ETHWithdrawn, moneyVals._1_Ether), 1000)
     })
 
-    it("Compounding, A, B, C, D deposit -> 2 liquidations -> D withdraws -> 2 liquidations. Various deposit and liquidation vals. A, B, C, D withdraw correct CLV deposit and ETH Gain", async () => {
+    it("withdrawFromSP(): A, B, C, D deposit -> 2 liquidations -> D withdraws -> 2 liquidations. Various deposit and liquidation vals. A, B, C, D withdraw correct CLV deposit and ETH Gain", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -757,7 +759,7 @@ contract('PoolManager', async accounts => {
     })
 
     // --- One deposit enters at t > 0, and another leaves later ---
-    it("Compounding, A, B, D deposit -> 2 liquidations -> C makes deposit -> 1 liquidation -> D withdraws -> 1 liquidation. All deposits: 100 CLV. Liquidations: 100,100,100,50.  A, B, C, D withdraw correct CLV deposit and ETH Gain", async () => {
+    it("withdrawFromSP(): A, B, D deposit -> 2 liquidations -> C makes deposit -> 1 liquidation -> D withdraws -> 1 liquidation. All deposits: 100 CLV. Liquidations: 100,100,100,50.  A, B, C, D withdraw correct CLV deposit and ETH Gain", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -826,7 +828,7 @@ contract('PoolManager', async accounts => {
 
     // A, B withdraw 0c & 1e
     // C, D withdraw 50c  & 0.5e
-    it("Compounding: Depositor withdraws correct compounded deposit after liquidation empties the pool", async () => {
+    it("withdrawFromSP(): Depositor withdraws correct compounded deposit after liquidation empties the pool", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -896,7 +898,7 @@ contract('PoolManager', async accounts => {
 
     // A, B withdraw 0c & 1e
     // C, D withdraw 50c  & 0.5e
-    it("Compounding: Depositors withdraw correct compounded deposit after liquidation empties the pool", async () => {
+    it("withdrawFromSP(): Depositors withdraw correct compounded deposit after liquidation empties the pool", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -968,7 +970,7 @@ contract('PoolManager', async accounts => {
     // L1, L2, L3 liquidated with 100 CLV each
     // A withdraws all
     // Expect A to withdraw 0 deposit and ether only from reward L1
-    it("Compounding, single deposit fully offset. After subsequent liquidations, depositor withdraws 0 deposit and *only* the ETH Gain from one liquidation", async () => {
+    it("withdrawFromSP(): single deposit fully offset. After subsequent liquidations, depositor withdraws 0 deposit and *only* the ETH Gain from one liquidation", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -1017,7 +1019,7 @@ contract('PoolManager', async accounts => {
 
     // Expect all depositors withdraw 0 CLV and 1 ETH
 
-    it("Compounding: Depositor withdraws correct compounded deposit after liquidation empties the pool", async () => {
+    it("withdrawFromSP(): Depositor withdraws correct compounded deposit after liquidation empties the pool", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -1128,7 +1130,7 @@ contract('PoolManager', async accounts => {
 
     // expect d(B) = d0(B)/10
     // expect correct ETH gain, i.e. all of the reward
-    it("Compounding, deposit spans one scale factor change: Single depositor withdraws correct compounded deposit and ETH Gain after one liquidation", async () => {
+    it("withdrawFromSP(): deposit spans one scale factor change: Single depositor withdraws correct compounded deposit and ETH Gain after one liquidation", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -1178,7 +1180,7 @@ contract('PoolManager', async accounts => {
 
     // expect d(B) = d0(B)/10
     // expect correct ETH gain, i.e. all of the reward
-    it("Compounding: Several deposits of varying amounts span one scale factor change. Depositors withdraw correct compounded deposit and ETH Gain after one liquidation", async () => {
+    it("withdrawFromSP(): Several deposits of varying amounts span one scale factor change. Depositors withdraw correct compounded deposit and ETH Gain after one liquidation", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -1252,7 +1254,7 @@ contract('PoolManager', async accounts => {
     // B withdraws
     // expect d(B) = d0(B) * (1e-10)
     // expect B gets entire ETH gain from L2
-    it("Compounding, deposit spans one scale factor change: Single depositor withdraws correct compounded deposit and ETH Gain after one liquidation", async () => {
+    it("withdrawFromSP(): deposit spans one scale factor change: Single depositor withdraws correct compounded deposit and ETH Gain after one liquidation", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -1298,7 +1300,7 @@ contract('PoolManager', async accounts => {
     // B withdraws
     // expect d(B) = d0(B) * (1e-10)
     // expect B gets entire ETH gain from L2
-    it("Compounding, Several deposits of varying amounts span one scale factor change. Depositors withdraws correct compounded deposit and ETH Gain after one liquidation", async () => {
+    it("withdrawFromSP(): Several deposits of varying amounts span one scale factor change. Depositors withdraws correct compounded deposit and ETH Gain after one liquidation", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -1369,7 +1371,7 @@ contract('PoolManager', async accounts => {
     L4 decreases P by(~1e-10)P. L2:  99.999999999000000000 CLV, 1 ETH
     expect A, B, C, D each withdraw ~1e-10 CLV and ~1 Ether
     */
-    it("Compounding, Several deposits of varying amounts span one scale factor change. Depositors withdraws correct compounded deposit and ETH Gain after one liquidation", async () => {
+    it("withdrawFromSP(): Several deposits of varying amounts span one scale factor change. Depositors withdraws correct compounded deposit and ETH Gain after one liquidation", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100_Ether })
 
@@ -1444,7 +1446,7 @@ contract('PoolManager', async accounts => {
 
     // --- Extreme values, confirm no overflows ---
 
-    it("Large liquidated coll/debt, deposits and ETH price", async () => {
+    it("withdrawFromSP(): Large liquidated coll/debt, deposits and ETH price", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100billion_Ether })
 
@@ -1501,7 +1503,7 @@ contract('PoolManager', async accounts => {
     //  assert.isAtMost(getDifference(bob_ETHWithdrawn, moneyVals._500million_Ether), web3.utils.toBN('1000000000000000000'))
     })
 
-    it("Tiny liquidated coll/debt, large deposits and ETH price", async () => {
+    it("withdrawFromSP(): Tiny liquidated coll/debt, large deposits and ETH price", async () => {
       // Whale opens CDP with 100 ETH
       await borrowerOperations.addColl(whale, whale, { from: whale, value: moneyVals._100billion_Ether })
 
