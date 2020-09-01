@@ -1,26 +1,26 @@
 pragma solidity 0.5.16;
 
-import "../Interfaces/ILockupContractFactory.sol";
+import "../Interfaces/IGrowthToken.sol";
 
 contract OneYearLockupContract {
 
     // --- Data ---
 
-    const ONE_YEAR_IN_SECONDS = 31536000; 
+    uint constant public ONE_YEAR_IN_SECONDS = 31536000; 
 
-    address lockupDeployer;
-    address beneficiary;
+    address public lockupDeployer;
+    address public beneficiary;
 
-    address growthTokenAddress;
+    address public growthTokenAddress;
     IGrowthToken growthToken;
 
-    uint initialEntitlement;
+    uint public initialEntitlement;
 
-    uint lockupStartTime;
+    uint public lockupStartTime;
 
     // TODO: use an enum for {inactive, active, ended} ? Make a lockup contract non-reusable after
     // full withdrawal.
-    bool active;
+    bool public active;
 
     // --- Events ---
 
@@ -52,6 +52,8 @@ contract OneYearLockupContract {
     lockupDeployer = msg.sender;
 
     growthTokenAddress = _growthTokenAddress;
+    growthToken = IGrowthToken(_growthTokenAddress);
+
     beneficiary =  _beneficiary;
     initialEntitlement = _initialEntitlement;
     }
