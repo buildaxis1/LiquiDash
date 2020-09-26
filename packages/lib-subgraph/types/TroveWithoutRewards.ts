@@ -3,15 +3,12 @@
 // @generated
 // This file was automatically generated and should not be edited.
 
-import { TroveStatus } from "./globalTypes";
-
 // ====================================================
 // GraphQL query operation: TroveWithoutRewards
 // ====================================================
 
 export interface TroveWithoutRewards_user_currentTrove {
   __typename: "Trove";
-  status: TroveStatus;
   rawCollateral: any;
   rawDebt: any;
   rawStake: any;
