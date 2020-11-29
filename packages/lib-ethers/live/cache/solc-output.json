@@ -1550,7 +1550,7 @@
           {
             "constant": true,
             "inputs": [],
-            "name": "clvToken",
+            "name": "lusdToken",
             "outputs": [
               {
                 "internalType": "contract ILUSDToken",
@@ -2161,7 +2161,7 @@
               },
               {
                 "internalType": "address",
-                "name": "_clvTokenAddress",
+                "name": "_lusdTokenAddress",
                 "type": "address"
               },
               {
@@ -2339,7 +2339,7 @@
             "borrowerOperationsAddress()": "b7f8cf9b",
             "checkRecoveryMode()": "43a124fa",
             "closeCDP(address)": "17f1afe0",
-            "clvToken()": "f67c8f77",
+            "lusdToken()": "f67c8f77",
             "decreaseCDPColl(address,uint256)": "59e96ed3",
             "decreaseCDPDebt(address,uint256)": "a2a59121",
             "defaultPool()": "3cc74225",
@@ -5398,7 +5398,7 @@
               },
               {
                 "internalType": "address",
-                "name": "_clvTokenAddress",
+                "name": "_lusdTokenAddress",
                 "type": "address"
               },
               {
@@ -12151,7 +12151,7 @@
           {
             "constant": true,
             "inputs": [],
-            "name": "clvToken",
+            "name": "lusdToken",
             "outputs": [
               {
                 "internalType": "contract ILUSDToken",
@@ -12871,7 +12871,7 @@
               },
               {
                 "internalType": "address",
-                "name": "_clvTokenAddress",
+                "name": "_lusdTokenAddress",
                 "type": "address"
               },
               {
@@ -13049,7 +13049,7 @@
             "borrowerOperationsAddress()": "b7f8cf9b",
             "checkRecoveryMode()": "43a124fa",
             "closeCDP(address)": "17f1afe0",
-            "clvToken()": "f67c8f77",
+            "lusdToken()": "f67c8f77",
             "computeICR(uint256,uint256,uint256)": "814a0a45",
             "decreaseCDPColl(address,uint256)": "59e96ed3",
             "decreaseCDPDebt(address,uint256)": "a2a59121",
@@ -40149,7 +40149,7 @@
               {
                 "constant": false,
                 "id": 1831,
-                "name": "clvToken",
+                "name": "lusdToken",
                 "nodeType": "VariableDeclaration",
                 "scope": 5756,
                 "src": "714:25:2",
@@ -43739,7 +43739,7 @@
                         "leftHandSide": {
                           "argumentTypes": null,
                           "id": 2139,
-                          "name": "clvToken",
+                          "name": "lusdToken",
                           "nodeType": "Identifier",
                           "overloadedDeclarations": [],
                           "referencedDeclaration": 1831,
@@ -43757,7 +43757,7 @@
                             {
                               "argumentTypes": null,
                               "id": 2141,
-                              "name": "_clvTokenAddress",
+                              "name": "_lusdTokenAddress",
                               "nodeType": "Identifier",
                               "overloadedDeclarations": [],
                               "referencedDeclaration": 2098,
@@ -44235,7 +44235,7 @@
                           {
                             "argumentTypes": null,
                             "id": 2176,
-                            "name": "_clvTokenAddress",
+                            "name": "_lusdTokenAddress",
                             "nodeType": "Identifier",
                             "overloadedDeclarations": [],
                             "referencedDeclaration": 2098,
@@ -44573,7 +44573,7 @@
                     {
                       "constant": false,
                       "id": 2098,
-                      "name": "_clvTokenAddress",
+                      "name": "_lusdTokenAddress",
                       "nodeType": "VariableDeclaration",
                       "scope": 2187,
                       "src": "6406:24:2",
@@ -72226,7 +72226,7 @@
                                 "expression": {
                                   "argumentTypes": null,
                                   "id": 4296,
-                                  "name": "clvToken",
+                                  "name": "lusdToken",
                                   "nodeType": "Identifier",
                                   "overloadedDeclarations": [],
                                   "referencedDeclaration": 1831,
@@ -88326,7 +88326,7 @@
                                 "expression": {
                                   "argumentTypes": null,
                                   "id": 5518,
-                                  "name": "clvToken",
+                                  "name": "lusdToken",
                                   "nodeType": "Identifier",
                                   "overloadedDeclarations": [],
                                   "referencedDeclaration": 1831,
@@ -253091,7 +253091,7 @@
                     {
                       "constant": false,
                       "id": 17681,
-                      "name": "_clvTokenAddress",
+                      "name": "_lusdTokenAddress",
                       "nodeType": "VariableDeclaration",
                       "scope": 17686,
                       "src": "1212:24:16",
