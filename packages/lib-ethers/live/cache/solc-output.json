@@ -663,7 +663,7 @@
                 "type": "address"
               }
             ],
-            "name": "adjustLoan",
+            "name": "adjustTrove",
             "outputs": [],
             "payable": true,
             "stateMutability": "payable",
@@ -687,7 +687,7 @@
           {
             "constant": false,
             "inputs": [],
-            "name": "closeLoan",
+            "name": "closeTrove",
             "outputs": [],
             "payable": false,
             "stateMutability": "nonpayable",
@@ -758,7 +758,7 @@
                 "type": "address"
               }
             ],
-            "name": "openLoan",
+            "name": "openTrove",
             "outputs": [],
             "payable": true,
             "stateMutability": "payable",
@@ -947,13 +947,13 @@
             "_100pct()": "72fe25aa",
             "activePool()": "7f7dde4a",
             "addColl(address,address)": "68647db1",
-            "adjustLoan(uint256,int256,address)": "d5ee9385",
+            "adjustTrove(uint256,int256,address)": "d5ee9385",
             "troveManager()": "bb038e15",
-            "closeLoan()": "232fa733",
+            "closeTrove()": "232fa733",
             "defaultPool()": "3cc74225",
             "getCompositeDebt(uint256)": "4ff81443",
             "isOwner()": "8f32d59b",
-            "openLoan(uint256,address)": "be328370",
+            "openTrove(uint256,address)": "be328370",
             "owner()": "8da5cb5b",
             "poolManager()": "dc4c90d3",
             "priceFeed()": "741bef1a",
@@ -4537,7 +4537,7 @@
                 "type": "address"
               }
             ],
-            "name": "adjustLoan",
+            "name": "adjustTrove",
             "outputs": [],
             "payable": true,
             "stateMutability": "payable",
@@ -4546,7 +4546,7 @@
           {
             "constant": false,
             "inputs": [],
-            "name": "closeLoan",
+            "name": "closeTrove",
             "outputs": [],
             "payable": false,
             "stateMutability": "nonpayable",
@@ -4587,7 +4587,7 @@
                 "type": "address"
               }
             ],
-            "name": "openLoan",
+            "name": "openTrove",
             "outputs": [],
             "payable": true,
             "stateMutability": "payable",
@@ -4709,10 +4709,10 @@
           },
           "methodIdentifiers": {
             "addColl(address,address)": "68647db1",
-            "adjustLoan(uint256,int256,address)": "d5ee9385",
-            "closeLoan()": "232fa733",
+            "adjustTrove(uint256,int256,address)": "d5ee9385",
+            "closeTrove()": "232fa733",
             "getCompositeDebt(uint256)": "4ff81443",
-            "openLoan(uint256,address)": "be328370",
+            "openTrove(uint256,address)": "be328370",
             "repayCLV(uint256,address)": "f78b3388",
             "setAddresses(address,address,address,address,address,address)": "6cfb6bf9",
             "withdrawCLV(uint256,address)": "a532483e",
@@ -6624,7 +6624,7 @@
                 "type": "uint256"
               }
             ],
-            "name": "redeemCloseLoan",
+            "name": "redeemCloseTrove",
             "outputs": [],
             "payable": false,
             "stateMutability": "nonpayable",
@@ -6857,7 +6857,7 @@
             "movePendingTroveRewardsToActivePool(uint256,uint256)": "ef6b4c49",
             "offset(uint256,uint256)": "335525ad",
             "provideToSP(uint256)": "78c77a24",
-            "redeemCloseLoan(address,uint256,uint256)": "9834e161",
+            "redeemCloseTrove(address,uint256,uint256)": "9834e161",
             "redeemCollateral(address,uint256,uint256)": "7cb19fe8",
             "refundCLVGasCompensation(uint256)": "4695c2e7",
             "repayCLV(address,uint256)": "b96c5181",
@@ -8813,7 +8813,7 @@
                 "type": "uint256"
               }
             ],
-            "name": "redeemCloseLoan",
+            "name": "redeemCloseTrove",
             "outputs": [],
             "payable": false,
             "stateMutability": "nonpayable",
@@ -9133,7 +9133,7 @@
             "owner()": "8da5cb5b",
             "priceFeed()": "741bef1a",
             "provideToSP(uint256)": "78c77a24",
-            "redeemCloseLoan(address,uint256,uint256)": "9834e161",
+            "redeemCloseTrove(address,uint256,uint256)": "9834e161",
             "redeemCollateral(address,uint256,uint256)": "7cb19fe8",
             "refundCLVGasCompensation(uint256)": "4695c2e7",
             "repayCLV(address,uint256)": "b96c5181",
@@ -11163,7 +11163,7 @@
                 "type": "address"
               }
             ],
-            "name": "adjustLoan",
+            "name": "adjustTrove",
             "outputs": [],
             "payable": true,
             "stateMutability": "payable",
@@ -11187,7 +11187,7 @@
           {
             "constant": false,
             "inputs": [],
-            "name": "closeLoan",
+            "name": "closeTrove",
             "outputs": [],
             "payable": false,
             "stateMutability": "nonpayable",
@@ -11356,7 +11356,7 @@
                 "type": "address"
               }
             ],
-            "name": "openLoan",
+            "name": "openTrove",
             "outputs": [],
             "payable": true,
             "stateMutability": "payable",
@@ -11545,16 +11545,16 @@
             "_100pct()": "72fe25aa",
             "activePool()": "7f7dde4a",
             "addColl(address,address)": "68647db1",
-            "adjustLoan(uint256,int256,address)": "d5ee9385",
+            "adjustTrove(uint256,int256,address)": "d5ee9385",
             "troveManager()": "bb038e15",
-            "closeLoan()": "232fa733",
+            "closeTrove()": "232fa733",
             "defaultPool()": "3cc74225",
             "getCompositeDebt(uint256)": "4ff81443",
             "getNewICRFromTroveChange(uint256,uint256,int256,int256,uint256)": "032bec6c",
             "getNewTCRFromTroveChange(int256,int256,uint256)": "2e5daa80",
             "getUSDValue(uint256,uint256)": "6f30d212",
             "isOwner()": "8f32d59b",
-            "openLoan(uint256,address)": "be328370",
+            "openTrove(uint256,address)": "be328370",
             "owner()": "8da5cb5b",
             "poolManager()": "dc4c90d3",
             "priceFeed()": "741bef1a",
@@ -15231,7 +15231,7 @@
                 "type": "uint256"
               }
             ],
-            "name": "redeemCloseLoan",
+            "name": "redeemCloseTrove",
             "outputs": [],
             "payable": false,
             "stateMutability": "nonpayable",
@@ -15555,7 +15555,7 @@
             "owner()": "8da5cb5b",
             "priceFeed()": "741bef1a",
             "provideToSP(uint256)": "78c77a24",
-            "redeemCloseLoan(address,uint256,uint256)": "9834e161",
+            "redeemCloseTrove(address,uint256,uint256)": "9834e161",
             "redeemCollateral(address,uint256,uint256)": "7cb19fe8",
             "refundCLVGasCompensation(uint256)": "4695c2e7",
             "repayCLV(address,uint256)": "b96c5181",
@@ -18998,13 +18998,13 @@
                 "members": [
                   {
                     "id": 274,
-                    "name": "openLoan",
+                    "name": "openTrove",
                     "nodeType": "EnumValue",
                     "src": "1251:8:1"
                   },
                   {
                     "id": 275,
-                    "name": "closeLoan",
+                    "name": "closeTrove",
                     "nodeType": "EnumValue",
                     "src": "1269:9:1"
                   },
@@ -19034,7 +19034,7 @@
                   },
                   {
                     "id": 280,
-                    "name": "adjustLoan",
+                    "name": "adjustTrove",
                     "nodeType": "EnumValue",
                     "src": "1366:10:1"
                   }
@@ -22406,7 +22406,7 @@
                             "isLValue": false,
                             "isPure": true,
                             "lValueRequested": false,
-                            "memberName": "openLoan",
+                            "memberName": "openTrove",
                             "nodeType": "MemberAccess",
                             "referencedDeclaration": null,
                             "src": "4104:26:1",
@@ -22475,7 +22475,7 @@
                 "implemented": true,
                 "kind": "function",
                 "modifiers": [],
-                "name": "openLoan",
+                "name": "openTrove",
                 "nodeType": "FunctionDefinition",
                 "parameters": {
                   "id": 385,
@@ -29417,7 +29417,7 @@
                             "isLValue": false,
                             "isPure": true,
                             "lValueRequested": false,
-                            "memberName": "closeLoan",
+                            "memberName": "closeTrove",
                             "nodeType": "MemberAccess",
                             "referencedDeclaration": null,
                             "src": "9203:27:1",
@@ -29486,7 +29486,7 @@
                 "implemented": true,
                 "kind": "function",
                 "modifiers": [],
-                "name": "closeLoan",
+                "name": "closeTrove",
                 "nodeType": "FunctionDefinition",
                 "parameters": {
                   "id": 971,
@@ -31483,7 +31483,7 @@
                             "isLValue": false,
                             "isPure": true,
                             "lValueRequested": false,
-                            "memberName": "adjustLoan",
+                            "memberName": "adjustTrove",
                             "nodeType": "MemberAccess",
                             "referencedDeclaration": null,
                             "src": "10971:28:1",
@@ -31552,7 +31552,7 @@
                 "implemented": true,
                 "kind": "function",
                 "modifiers": [],
-                "name": "adjustLoan",
+                "name": "adjustTrove",
                 "nodeType": "FunctionDefinition",
                 "parameters": {
                   "id": 1057,
@@ -70646,7 +70646,7 @@
                                 "isLValue": false,
                                 "isPure": false,
                                 "lValueRequested": false,
-                                "memberName": "redeemCloseLoan",
+                                "memberName": "redeemCloseTrove",
                                 "nodeType": "MemberAccess",
                                 "referencedDeclaration": 18257,
                                 "src": "29471:27:2",
@@ -251566,7 +251566,7 @@
                 "implemented": false,
                 "kind": "function",
                 "modifiers": [],
-                "name": "openLoan",
+                "name": "openTrove",
                 "nodeType": "FunctionDefinition",
                 "parameters": {
                   "id": 17555,
@@ -251972,7 +251972,7 @@
                 "implemented": false,
                 "kind": "function",
                 "modifiers": [],
-                "name": "closeLoan",
+                "name": "closeTrove",
                 "nodeType": "FunctionDefinition",
                 "parameters": {
                   "id": 17586,
@@ -251999,7 +251999,7 @@
                 "implemented": false,
                 "kind": "function",
                 "modifiers": [],
-                "name": "adjustLoan",
+                "name": "adjustTrove",
                 "nodeType": "FunctionDefinition",
                 "parameters": {
                   "id": 17595,
@@ -259638,7 +259638,7 @@
                 "implemented": false,
                 "kind": "function",
                 "modifiers": [],
-                "name": "redeemCloseLoan",
+                "name": "redeemCloseTrove",
                 "nodeType": "FunctionDefinition",
                 "parameters": {
                   "id": 18255,
@@ -275862,7 +275862,7 @@
                     "src": "9740:14:26"
                   }
                 ],
-                "name": "redeemCloseLoan",
+                "name": "redeemCloseTrove",
                 "nodeType": "FunctionDefinition",
                 "parameters": {
                   "id": 19568,
