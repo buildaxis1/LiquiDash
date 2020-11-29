@@ -21224,9 +21224,9 @@
                                   "subdenomination": null,
                                   "typeDescriptions": {
                                     "typeIdentifier": "t_stringliteral_35fa8afa0e85f869488d809cb48eb630791b95ca5a87a5a1a3e48aa30d7c53eb",
-                                    "typeString": "literal_string \"BorrowerOps: In Recovery Mode new loans must have ICR >= R_MCR\""
+                                    "typeString": "literal_string \"BorrowerOps: In Recovery Mode new troves must have ICR >= R_MCR\""
                                   },
-                                  "value": "BorrowerOps: In Recovery Mode new loans must have ICR >= R_MCR"
+                                  "value": "BorrowerOps: In Recovery Mode new troves must have ICR >= R_MCR"
                                 }
                               ],
                               "expression": {
@@ -21237,7 +21237,7 @@
                                   },
                                   {
                                     "typeIdentifier": "t_stringliteral_35fa8afa0e85f869488d809cb48eb630791b95ca5a87a5a1a3e48aa30d7c53eb",
-                                    "typeString": "literal_string \"BorrowerOps: In Recovery Mode new loans must have ICR >= R_MCR\""
+                                    "typeString": "literal_string \"BorrowerOps: In Recovery Mode new troves must have ICR >= R_MCR\""
                                   }
                                 ],
                                 "id": 426,
