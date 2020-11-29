@@ -1088,11 +1088,11 @@
               {
                 "indexed": false,
                 "internalType": "address",
-                "name": "_newCLVTokenAddress",
+                "name": "_newLUSDTokenAddress",
                 "type": "address"
               }
             ],
-            "name": "CLVTokenAddressChanged",
+            "name": "LUSDTokenAddressChanged",
             "type": "event"
           },
           {
@@ -1553,7 +1553,7 @@
             "name": "clvToken",
             "outputs": [
               {
-                "internalType": "contract ICLVToken",
+                "internalType": "contract ILUSDToken",
                 "name": "",
                 "type": "address"
               }
@@ -2382,8 +2382,8 @@
         }
       }
     },
-    "contracts/CLVToken.sol": {
-      "CLVToken": {
+    "contracts/LUSDToken.sol": {
+      "LUSDToken": {
         "abi": [
           {
             "anonymous": false,
@@ -2426,7 +2426,7 @@
                 "type": "uint256"
               }
             ],
-            "name": "CLVTokenBalanceUpdated",
+            "name": "LUSDTokenBalanceUpdated",
             "type": "event"
           },
           {
@@ -4843,11 +4843,11 @@
               {
                 "indexed": false,
                 "internalType": "address",
-                "name": "_newCLVTokenAddress",
+                "name": "_newLUSDTokenAddress",
                 "type": "address"
               }
             ],
-            "name": "CLVTokenAddressChanged",
+            "name": "LUSDTokenAddressChanged",
             "type": "event"
           },
           {
@@ -5514,8 +5514,8 @@
         }
       }
     },
-    "contracts/Interfaces/ICLVToken.sol": {
-      "ICLVToken": {
+    "contracts/Interfaces/ILUSDToken.sol": {
+      "ILUSDToken": {
         "abi": [
           {
             "anonymous": false,
@@ -5533,7 +5533,7 @@
                 "type": "uint256"
               }
             ],
-            "name": "CLVTokenBalanceUpdated",
+            "name": "LUSDTokenBalanceUpdated",
             "type": "event"
           },
           {
@@ -6269,11 +6269,11 @@
               {
                 "indexed": false,
                 "internalType": "address",
-                "name": "_newCLVTokenAddress",
+                "name": "_newLUSDTokenAddress",
                 "type": "address"
               }
             ],
-            "name": "CLVTokenAddressChanged",
+            "name": "LUSDTokenAddressChanged",
             "type": "event"
           },
           {
@@ -8071,11 +8071,11 @@
               {
                 "indexed": false,
                 "internalType": "address",
-                "name": "_newCLVTokenAddress",
+                "name": "_newLUSDTokenAddress",
                 "type": "address"
               }
             ],
-            "name": "CLVTokenAddressChanged",
+            "name": "LUSDTokenAddressChanged",
             "type": "event"
           },
           {
@@ -8267,7 +8267,7 @@
             "name": "CLV",
             "outputs": [
               {
-                "internalType": "contract ICLVToken",
+                "internalType": "contract ILUSDToken",
                 "name": "",
                 "type": "address"
               }
@@ -11689,11 +11689,11 @@
               {
                 "indexed": false,
                 "internalType": "address",
-                "name": "_newCLVTokenAddress",
+                "name": "_newLUSDTokenAddress",
                 "type": "address"
               }
             ],
-            "name": "CLVTokenAddressChanged",
+            "name": "LUSDTokenAddressChanged",
             "type": "event"
           },
           {
@@ -12154,7 +12154,7 @@
             "name": "clvToken",
             "outputs": [
               {
-                "internalType": "contract ICLVToken",
+                "internalType": "contract ILUSDToken",
                 "name": "",
                 "type": "address"
               }
@@ -13097,8 +13097,8 @@
         }
       }
     },
-    "contracts/TestContracts/CLVTokenTester.sol": {
-      "CLVTokenTester": {
+    "contracts/TestContracts/LUSDTokenTester.sol": {
+      "LUSDTokenTester": {
         "abi": [
           {
             "anonymous": false,
@@ -13141,7 +13141,7 @@
                 "type": "uint256"
               }
             ],
-            "name": "CLVTokenBalanceUpdated",
+            "name": "LUSDTokenBalanceUpdated",
             "type": "event"
           },
           {
@@ -14399,11 +14399,11 @@
               {
                 "indexed": false,
                 "internalType": "address",
-                "name": "_newCLVTokenAddress",
+                "name": "_newLUSDTokenAddress",
                 "type": "address"
               }
             ],
-            "name": "CLVTokenAddressChanged",
+            "name": "LUSDTokenAddressChanged",
             "type": "event"
           },
           {
@@ -14595,7 +14595,7 @@
             "name": "CLV",
             "outputs": [
               {
-                "internalType": "contract ICLVToken",
+                "internalType": "contract ILUSDToken",
                 "name": "",
                 "type": "address"
               }
@@ -39882,8 +39882,8 @@
             "unitAlias": ""
           },
           {
-            "absolutePath": "contracts/Interfaces/ICLVToken.sol",
-            "file": "./Interfaces/ICLVToken.sol",
+            "absolutePath": "contracts/Interfaces/ILUSDToken.sol",
+            "file": "./Interfaces/ILUSDToken.sol",
             "id": 1809,
             "nodeType": "ImportDirective",
             "scope": 5757,
@@ -40156,19 +40156,19 @@
                 "stateVariable": true,
                 "storageLocation": "default",
                 "typeDescriptions": {
-                  "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                  "typeString": "contract ICLVToken"
+                  "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                  "typeString": "contract ILUSDToken"
                 },
                 "typeName": {
                   "contractScope": null,
                   "id": 1830,
-                  "name": "ICLVToken",
+                  "name": "ILUSDToken",
                   "nodeType": "UserDefinedTypeName",
                   "referencedDeclaration": 17992,
                   "src": "714:9:2",
                   "typeDescriptions": {
-                    "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                    "typeString": "contract ICLVToken"
+                    "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                    "typeString": "contract ILUSDToken"
                   }
                 },
                 "value": null,
@@ -42353,7 +42353,7 @@
                 "anonymous": false,
                 "documentation": null,
                 "id": 2010,
-                "name": "CLVTokenAddressChanged",
+                "name": "LUSDTokenAddressChanged",
                 "nodeType": "EventDefinition",
                 "parameters": {
                   "id": 2009,
@@ -42363,7 +42363,7 @@
                       "constant": false,
                       "id": 2008,
                       "indexed": false,
-                      "name": "_newCLVTokenAddress",
+                      "name": "_newLUSDTokenAddress",
                       "nodeType": "VariableDeclaration",
                       "scope": 2010,
                       "src": "5049:27:2",
@@ -43745,8 +43745,8 @@
                           "referencedDeclaration": 1831,
                           "src": "6855:8:2",
                           "typeDescriptions": {
-                            "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                            "typeString": "contract ICLVToken"
+                            "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                            "typeString": "contract ILUSDToken"
                           }
                         },
                         "nodeType": "Assignment",
@@ -43776,14 +43776,14 @@
                               }
                             ],
                             "id": 2140,
-                            "name": "ICLVToken",
+                            "name": "ILUSDToken",
                             "nodeType": "Identifier",
                             "overloadedDeclarations": [],
                             "referencedDeclaration": 17992,
                             "src": "6866:9:2",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_type$_t_contract$_ICLVToken_$17992_$",
-                              "typeString": "type(contract ICLVToken)"
+                              "typeIdentifier": "t_type$_t_contract$_ILUSDToken_$17992_$",
+                              "typeString": "type(contract ILUSDToken)"
                             }
                           },
                           "id": 2142,
@@ -43796,14 +43796,14 @@
                           "nodeType": "FunctionCall",
                           "src": "6866:27:2",
                           "typeDescriptions": {
-                            "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                            "typeString": "contract ICLVToken"
+                            "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                            "typeString": "contract ILUSDToken"
                           }
                         },
                         "src": "6855:38:2",
                         "typeDescriptions": {
-                          "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                          "typeString": "contract ICLVToken"
+                          "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                          "typeString": "contract ILUSDToken"
                         }
                       },
                       "id": 2144,
@@ -44254,7 +44254,7 @@
                             }
                           ],
                           "id": 2175,
-                          "name": "CLVTokenAddressChanged",
+                          "name": "LUSDTokenAddressChanged",
                           "nodeType": "Identifier",
                           "overloadedDeclarations": [
                             2010
@@ -72232,8 +72232,8 @@
                                   "referencedDeclaration": 1831,
                                   "src": "32901:8:2",
                                   "typeDescriptions": {
-                                    "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                                    "typeString": "contract ICLVToken"
+                                    "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                                    "typeString": "contract ILUSDToken"
                                   }
                                 },
                                 "id": 4297,
@@ -88332,8 +88332,8 @@
                                   "referencedDeclaration": 1831,
                                   "src": "47401:8:2",
                                   "typeDescriptions": {
-                                    "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                                    "typeString": "contract ICLVToken"
+                                    "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                                    "typeString": "contract ILUSDToken"
                                   }
                                 },
                                 "id": 5519,
@@ -91368,11 +91368,11 @@
       },
       "id": 2
     },
-    "contracts/CLVToken.sol": {
+    "contracts/LUSDToken.sol": {
       "ast": {
-        "absolutePath": "contracts/CLVToken.sol",
+        "absolutePath": "contracts/LUSDToken.sol",
         "exportedSymbols": {
-          "CLVToken": [
+          "LUSDToken": [
             6327
           ]
         },
@@ -91390,8 +91390,8 @@
             "src": "0:23:3"
           },
           {
-            "absolutePath": "contracts/Interfaces/ICLVToken.sol",
-            "file": "./Interfaces/ICLVToken.sol",
+            "absolutePath": "contracts/Interfaces/ILUSDToken.sol",
+            "file": "./Interfaces/ILUSDToken.sol",
             "id": 5759,
             "nodeType": "ImportDirective",
             "scope": 6328,
@@ -91469,13 +91469,13 @@
                 "baseName": {
                   "contractScope": null,
                   "id": 5766,
-                  "name": "ICLVToken",
+                  "name": "ILUSDToken",
                   "nodeType": "UserDefinedTypeName",
                   "referencedDeclaration": 17992,
                   "src": "240:9:3",
                   "typeDescriptions": {
-                    "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                    "typeString": "contract ICLVToken"
+                    "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                    "typeString": "contract ILUSDToken"
                   }
                 },
                 "id": 5767,
@@ -91518,7 +91518,7 @@
               17992,
               6606
             ],
-            "name": "CLVToken",
+            "name": "LUSDToken",
             "nodeType": "ContractDefinition",
             "nodes": [
               {
@@ -91886,7 +91886,7 @@
                 "anonymous": false,
                 "documentation": null,
                 "id": 5805,
-                "name": "CLVTokenBalanceUpdated",
+                "name": "LUSDTokenBalanceUpdated",
                 "nodeType": "EventDefinition",
                 "parameters": {
                   "id": 5804,
@@ -92038,9 +92038,9 @@
                             "subdenomination": null,
                             "typeDescriptions": {
                               "typeIdentifier": "t_stringliteral_a1c701f2703b89ef429069eb652b6849435f2530b058196388c42a53aeb1018b",
-                              "typeString": "literal_string \"CLVToken: Caller is not the PoolManager\""
+                              "typeString": "literal_string \"LUSDToken: Caller is not the PoolManager\""
                             },
-                            "value": "CLVToken: Caller is not the PoolManager"
+                            "value": "LUSDToken: Caller is not the PoolManager"
                           }
                         ],
                         "expression": {
@@ -92051,7 +92051,7 @@
                             },
                             {
                               "typeIdentifier": "t_stringliteral_a1c701f2703b89ef429069eb652b6849435f2530b058196388c42a53aeb1018b",
-                              "typeString": "literal_string \"CLVToken: Caller is not the PoolManager\""
+                              "typeString": "literal_string \"LUSDToken: Caller is not the PoolManager\""
                             }
                           ],
                           "id": 5807,
@@ -252357,7 +252357,7 @@
                 "anonymous": false,
                 "documentation": null,
                 "id": 17623,
-                "name": "CLVTokenAddressChanged",
+                "name": "LUSDTokenAddressChanged",
                 "nodeType": "EventDefinition",
                 "parameters": {
                   "id": 17622,
@@ -252367,7 +252367,7 @@
                       "constant": false,
                       "id": 17621,
                       "indexed": false,
-                      "name": "_newCLVTokenAddress",
+                      "name": "_newLUSDTokenAddress",
                       "nodeType": "VariableDeclaration",
                       "scope": 17623,
                       "src": "368:27:16",
@@ -255161,11 +255161,11 @@
       },
       "id": 16
     },
-    "contracts/Interfaces/ICLVToken.sol": {
+    "contracts/Interfaces/ILUSDToken.sol": {
       "ast": {
-        "absolutePath": "contracts/Interfaces/ICLVToken.sol",
+        "absolutePath": "contracts/Interfaces/ILUSDToken.sol",
         "exportedSymbols": {
-          "ICLVToken": [
+          "ILUSDToken": [
             17992
           ]
         },
@@ -255193,7 +255193,7 @@
             "linearizedBaseContracts": [
               17992
             ],
-            "name": "ICLVToken",
+            "name": "ILUSDToken",
             "nodeType": "ContractDefinition",
             "nodes": [
               {
@@ -255243,7 +255243,7 @@
                 "anonymous": false,
                 "documentation": null,
                 "id": 17871,
-                "name": "CLVTokenBalanceUpdated",
+                "name": "LUSDTokenBalanceUpdated",
                 "nodeType": "EventDefinition",
                 "parameters": {
                   "id": 17870,
@@ -257820,7 +257820,7 @@
                 "anonymous": false,
                 "documentation": null,
                 "id": 18093,
-                "name": "CLVTokenAddressChanged",
+                "name": "LUSDTokenAddressChanged",
                 "nodeType": "EventDefinition",
                 "parameters": {
                   "id": 18092,
@@ -257830,7 +257830,7 @@
                       "constant": false,
                       "id": 18091,
                       "indexed": false,
-                      "name": "_newCLVTokenAddress",
+                      "name": "_newLUSDTokenAddress",
                       "nodeType": "VariableDeclaration",
                       "scope": 18093,
                       "src": "370:27:20",
@@ -268585,8 +268585,8 @@
             "unitAlias": ""
           },
           {
-            "absolutePath": "contracts/Interfaces/ICLVToken.sol",
-            "file": "./Interfaces/ICLVToken.sol",
+            "absolutePath": "contracts/Interfaces/ILUSDToken.sol",
+            "file": "./Interfaces/ILUSDToken.sol",
             "id": 18984,
             "nodeType": "ImportDirective",
             "scope": 20567,
@@ -268953,19 +268953,19 @@
                 "stateVariable": true,
                 "storageLocation": "default",
                 "typeDescriptions": {
-                  "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                  "typeString": "contract ICLVToken"
+                  "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                  "typeString": "contract ILUSDToken"
                 },
                 "typeName": {
                   "contractScope": null,
                   "id": 19013,
-                  "name": "ICLVToken",
+                  "name": "ILUSDToken",
                   "nodeType": "UserDefinedTypeName",
                   "referencedDeclaration": 17992,
                   "src": "988:9:26",
                   "typeDescriptions": {
-                    "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                    "typeString": "contract ICLVToken"
+                    "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                    "typeString": "contract ILUSDToken"
                   }
                 },
                 "value": null,
@@ -269687,7 +269687,7 @@
                 "anonymous": false,
                 "documentation": null,
                 "id": 19076,
-                "name": "CLVTokenAddressChanged",
+                "name": "LUSDTokenAddressChanged",
                 "nodeType": "EventDefinition",
                 "parameters": {
                   "id": 19075,
@@ -269697,7 +269697,7 @@
                       "constant": false,
                       "id": 19074,
                       "indexed": false,
-                      "name": "_newCLVTokenAddress",
+                      "name": "_newLUSDTokenAddress",
                       "nodeType": "VariableDeclaration",
                       "scope": 19076,
                       "src": "3108:27:26",
@@ -270998,8 +270998,8 @@
                           "referencedDeclaration": 19014,
                           "src": "4790:3:26",
                           "typeDescriptions": {
-                            "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                            "typeString": "contract ICLVToken"
+                            "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                            "typeString": "contract ILUSDToken"
                           }
                         },
                         "nodeType": "Assignment",
@@ -271029,14 +271029,14 @@
                               }
                             ],
                             "id": 19198,
-                            "name": "ICLVToken",
+                            "name": "ILUSDToken",
                             "nodeType": "Identifier",
                             "overloadedDeclarations": [],
                             "referencedDeclaration": 17992,
                             "src": "4796:9:26",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_type$_t_contract$_ICLVToken_$17992_$",
-                              "typeString": "type(contract ICLVToken)"
+                              "typeIdentifier": "t_type$_t_contract$_ILUSDToken_$17992_$",
+                              "typeString": "type(contract ILUSDToken)"
                             }
                           },
                           "id": 19200,
@@ -271049,14 +271049,14 @@
                           "nodeType": "FunctionCall",
                           "src": "4796:22:26",
                           "typeDescriptions": {
-                            "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                            "typeString": "contract ICLVToken"
+                            "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                            "typeString": "contract ILUSDToken"
                           }
                         },
                         "src": "4790:28:26",
                         "typeDescriptions": {
-                          "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                          "typeString": "contract ICLVToken"
+                          "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                          "typeString": "contract ILUSDToken"
                         }
                       },
                       "id": 19202,
@@ -271641,7 +271641,7 @@
                             }
                           ],
                           "id": 19245,
-                          "name": "CLVTokenAddressChanged",
+                          "name": "LUSDTokenAddressChanged",
                           "nodeType": "Identifier",
                           "overloadedDeclarations": [
                             19076
@@ -273490,8 +273490,8 @@
                             "referencedDeclaration": 19014,
                             "src": "7412:3:26",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                              "typeString": "contract ICLVToken"
+                              "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                              "typeString": "contract ILUSDToken"
                             }
                           },
                           "id": 19385,
@@ -273912,8 +273912,8 @@
                             "referencedDeclaration": 19014,
                             "src": "7779:3:26",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                              "typeString": "contract ICLVToken"
+                              "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                              "typeString": "contract ILUSDToken"
                             }
                           },
                           "id": 19421,
@@ -274405,8 +274405,8 @@
                             "referencedDeclaration": 19014,
                             "src": "8175:3:26",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                              "typeString": "contract ICLVToken"
+                              "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                              "typeString": "contract ILUSDToken"
                             }
                           },
                           "id": 19464,
@@ -275265,8 +275265,8 @@
                             "referencedDeclaration": 19014,
                             "src": "9306:3:26",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                              "typeString": "contract ICLVToken"
+                              "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                              "typeString": "contract ILUSDToken"
                             }
                           },
                           "id": 19542,
@@ -275642,8 +275642,8 @@
                             "referencedDeclaration": 19014,
                             "src": "10231:3:26",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                              "typeString": "contract ICLVToken"
+                              "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                              "typeString": "contract ILUSDToken"
                             }
                           },
                           "id": 19574,
@@ -276036,8 +276036,8 @@
                             "referencedDeclaration": 19014,
                             "src": "10612:3:26",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                              "typeString": "contract ICLVToken"
+                              "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                              "typeString": "contract ILUSDToken"
                             }
                           },
                           "id": 19602,
@@ -280053,8 +280053,8 @@
                             "referencedDeclaration": 19014,
                             "src": "14512:3:26",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                              "typeString": "contract ICLVToken"
+                              "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                              "typeString": "contract ILUSDToken"
                             }
                           },
                           "id": 19909,
@@ -288332,8 +288332,8 @@
                             "referencedDeclaration": 19014,
                             "src": "22638:3:26",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                              "typeString": "contract ICLVToken"
+                              "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                              "typeString": "contract ILUSDToken"
                             }
                           },
                           "id": 20518,
@@ -312508,11 +312508,11 @@
       },
       "id": 32
     },
-    "contracts/TestContracts/CLVTokenTester.sol": {
+    "contracts/TestContracts/LUSDTokenTester.sol": {
       "ast": {
-        "absolutePath": "contracts/TestContracts/CLVTokenTester.sol",
+        "absolutePath": "contracts/TestContracts/LUSDTokenTester.sol",
         "exportedSymbols": {
-          "CLVTokenTester": [
+          "LUSDTokenTester": [
             22400
           ]
         },
@@ -312530,8 +312530,8 @@
             "src": "0:23:33"
           },
           {
-            "absolutePath": "contracts/CLVToken.sol",
-            "file": "../CLVToken.sol",
+            "absolutePath": "contracts/LUSDToken.sol",
+            "file": "../LUSDToken.sol",
             "id": 22384,
             "nodeType": "ImportDirective",
             "scope": 22401,
@@ -312547,13 +312547,13 @@
                 "baseName": {
                   "contractScope": null,
                   "id": 22385,
-                  "name": "CLVToken",
+                  "name": "LUSDToken",
                   "nodeType": "UserDefinedTypeName",
                   "referencedDeclaration": 6327,
                   "src": "80:8:33",
                   "typeDescriptions": {
-                    "typeIdentifier": "t_contract$_CLVToken_$6327",
-                    "typeString": "contract CLVToken"
+                    "typeIdentifier": "t_contract$_LUSDToken_$6327",
+                    "typeString": "contract LUSDToken"
                   }
                 },
                 "id": 22386,
@@ -312580,7 +312580,7 @@
               17992,
               6606
             ],
-            "name": "CLVTokenTester",
+            "name": "LUSDTokenTester",
             "nodeType": "ContractDefinition",
             "nodes": [
               {
@@ -314795,8 +314795,8 @@
                             "referencedDeclaration": 19014,
                             "src": "172:3:37",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                              "typeString": "contract ICLVToken"
+                              "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                              "typeString": "contract ILUSDToken"
                             }
                           },
                           "id": 22569,
@@ -314969,8 +314969,8 @@
                             "referencedDeclaration": 19014,
                             "src": "280:3:37",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                              "typeString": "contract ICLVToken"
+                              "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                              "typeString": "contract ILUSDToken"
                             }
                           },
                           "id": 22584,
@@ -315160,8 +315160,8 @@
                             "referencedDeclaration": 19014,
                             "src": "419:3:37",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                              "typeString": "contract ICLVToken"
+                              "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                              "typeString": "contract ILUSDToken"
                             }
                           },
                           "id": 22601,
@@ -315378,8 +315378,8 @@
                             "referencedDeclaration": 19014,
                             "src": "583:3:37",
                             "typeDescriptions": {
-                              "typeIdentifier": "t_contract$_ICLVToken_$17992",
-                              "typeString": "contract ICLVToken"
+                              "typeIdentifier": "t_contract$_ILUSDToken_$17992",
+                              "typeString": "contract ILUSDToken"
                             }
                           },
                           "id": 22619,
