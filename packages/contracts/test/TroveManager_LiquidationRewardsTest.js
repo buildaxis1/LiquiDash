@@ -7,7 +7,7 @@ const toBN = th.toBN
 const getDifference = th.getDifference
 const mv = testHelpers.MoneyValues
 
-contract('CDPManager - Redistribution reward calculations', async accounts => {
+contract('TroveManager - Redistribution reward calculations', async accounts => {
 
   const [
     owner,
@@ -16,9 +16,9 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     whale, defaulter_1, defaulter_2, defaulter_3, defaulter_4] = accounts;
 
   let priceFeed
-  let clvToken
-  let sortedCDPs
-  let cdpManager
+  let lusdToken
+  let sortedTroves
+  let troveManager
   let nameRegistry
   let activePool
   let stabilityPool
@@ -33,9 +33,9 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     const LQTYContracts = await deploymentHelper.deployLQTYContracts()
 
     priceFeed = contracts.priceFeed
-    clvToken = contracts.clvToken
-    sortedCDPs = contracts.sortedCDPs
-    cdpManager = contracts.cdpManager
+    lusdToken = contracts.lusdToken
+    sortedTroves = contracts.sortedTroves
+    troveManager = contracts.troveManager
     nameRegistry = contracts.nameRegistry
     activePool = contracts.activePool
     stabilityPool = contracts.stabilityPool
@@ -50,44 +50,44 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
 
   it("redistribution: A, B Open. B Liquidated. C, D Open. D Liquidated. Each trove opens with 1 ETH. Distributes correct rewards", async () => {
     // A, B open trove
-    await borrowerOperations.openLoan(0, alice, { from: alice, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), bob, { from: bob, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, alice, { from: alice, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), bob, { from: bob, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Confirm not in Recovery Mode
-    assert.isFalse(await cdpManager.checkRecoveryMode())
+    assert.isFalse(await troveManager.checkRecoveryMode())
 
     // L1: B liquidated
-    const txB = await cdpManager.liquidate(bob)
+    const txB = await troveManager.liquidate(bob)
     assert.isTrue(txB.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(bob))
+    assert.isFalse(await sortedTroves.contains(bob))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
 
     // C, D open troves
-    await borrowerOperations.openLoan(0, carol, { from: carol, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), dennis, { from: dennis, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, carol, { from: carol, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), dennis, { from: dennis, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Confirm not in Recovery Mode
-    assert.isFalse(await cdpManager.checkRecoveryMode())
+    assert.isFalse(await troveManager.checkRecoveryMode())
 
     // L2: D Liquidated
-    const txD = await cdpManager.liquidate(dennis)
+    const txD = await troveManager.liquidate(dennis)
     assert.isTrue(txB.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(dennis))
+    assert.isFalse(await sortedTroves.contains(dennis))
 
     // Get entire coll of A and C
-    const alice_Coll = ((await cdpManager.CDPs(alice))[1]
-      .add(await cdpManager.getPendingETHReward(alice)))
+    const alice_Coll = ((await troveManager.Troves(alice))[1]
+      .add(await troveManager.getPendingETHReward(alice)))
       .toString()
-    const carol_Coll = ((await cdpManager.CDPs(carol))[1]
-      .add(await cdpManager.getPendingETHReward(carol)))
+    const carol_Coll = ((await troveManager.Troves(carol))[1]
+      .add(await troveManager.getPendingETHReward(carol)))
       .toString()
 
     /* Expected collateral:
@@ -106,58 +106,58 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     const entireSystemColl = (await activePool.getETH()).add(await defaultPool.getETH()).toString()
     assert.equal(entireSystemColl, dec(399, 16))
 
-    // check CLV gas compensation
-    assert.equal((await clvToken.balanceOf(owner)).toString(), dec(20, 18))
+    // check LUSD gas compensation
+    assert.equal((await lusdToken.balanceOf(owner)).toString(), dec(20, 18))
   })
 
   it("redistribution: A, B, C Open. C Liquidated. D, E, F Open. F Liquidated. Each trove opens with 1 ETH. Distributes correct rewards", async () => {
     // A, B C open troves
-    await borrowerOperations.openLoan(0, alice, { from: alice, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(0, bob, { from: bob, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), carol, { from: carol, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, alice, { from: alice, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, bob, { from: bob, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), carol, { from: carol, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Confirm not in Recovery Mode
-    assert.isFalse(await cdpManager.checkRecoveryMode())
+    assert.isFalse(await troveManager.checkRecoveryMode())
 
     // L1: C liquidated
-    const txC = await cdpManager.liquidate(carol)
+    const txC = await troveManager.liquidate(carol)
     assert.isTrue(txC.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(carol))
+    assert.isFalse(await sortedTroves.contains(carol))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
 
     // D, E, F open troves
-    await borrowerOperations.openLoan(0, dennis, { from: dennis, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(0, erin, { from: erin, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), freddy, { from: freddy, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, dennis, { from: dennis, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, erin, { from: erin, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), freddy, { from: freddy, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Confirm not in Recovery Mode
-    assert.isFalse(await cdpManager.checkRecoveryMode())
+    assert.isFalse(await troveManager.checkRecoveryMode())
 
     // L2: F Liquidated
-    const txF = await cdpManager.liquidate(freddy)
+    const txF = await troveManager.liquidate(freddy)
     assert.isTrue(txF.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(freddy))
+    assert.isFalse(await sortedTroves.contains(freddy))
 
     // Get entire coll of A, B, D and E
-    const alice_Coll = ((await cdpManager.CDPs(alice))[1]
-      .add(await cdpManager.getPendingETHReward(alice)))
+    const alice_Coll = ((await troveManager.Troves(alice))[1]
+      .add(await troveManager.getPendingETHReward(alice)))
       .toString()
-    const bob_Coll = ((await cdpManager.CDPs(bob))[1]
-      .add(await cdpManager.getPendingETHReward(bob)))
+    const bob_Coll = ((await troveManager.Troves(bob))[1]
+      .add(await troveManager.getPendingETHReward(bob)))
       .toString()
-    const dennis_Coll = ((await cdpManager.CDPs(dennis))[1]
-      .add(await cdpManager.getPendingETHReward(dennis)))
+    const dennis_Coll = ((await troveManager.Troves(dennis))[1]
+      .add(await troveManager.getPendingETHReward(dennis)))
       .toString()
-    const erin_Coll = ((await cdpManager.CDPs(erin))[1]
-      .add(await cdpManager.getPendingETHReward(erin)))
+    const erin_Coll = ((await troveManager.Troves(erin))[1]
+      .add(await troveManager.getPendingETHReward(erin)))
       .toString()
 
     /* Expected collateral:
@@ -181,95 +181,95 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     const entireSystemColl = (await activePool.getETH()).add(await defaultPool.getETH()).toString()
     assert.equal(entireSystemColl, dec(599, 16))
 
-    // check CLV gas compensation
-    assert.equal((await clvToken.balanceOf(owner)).toString(), dec(20, 18))
+    // check LUSD gas compensation
+    assert.equal((await lusdToken.balanceOf(owner)).toString(), dec(20, 18))
   })
   ////
 
   it("redistribution: Sequence of alternate opening/liquidation: final surviving trove has ETH from all previously liquidated troves", async () => {
     // A, B  open troves
-    await borrowerOperations.openLoan(dec(1, 18), alice, { from: alice, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(1, 18), bob, { from: bob, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(1, 18), alice, { from: alice, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(1, 18), bob, { from: bob, value: dec(1, 'ether') })
 
     // Price drops to 1 $/E
     await priceFeed.setPrice(dec(1, 18))
 
     // L1: A liquidated
-    const txA = await cdpManager.liquidate(alice)
+    const txA = await troveManager.liquidate(alice)
     assert.isTrue(txA.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(alice))
+    assert.isFalse(await sortedTroves.contains(alice))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
     // C, opens trove
-    await borrowerOperations.openLoan(dec(1, 18), carol, { from: carol, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(1, 18), carol, { from: carol, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(1, 18))
 
     // L2: B Liquidated
-    const txB = await cdpManager.liquidate(bob)
+    const txB = await troveManager.liquidate(bob)
     assert.isTrue(txB.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(bob))
+    assert.isFalse(await sortedTroves.contains(bob))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
     // D opens trove
-    await borrowerOperations.openLoan(dec(1, 18), dennis, { from: dennis, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(1, 18), dennis, { from: dennis, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(1, 18))
 
     // L3: C Liquidated
-    const txC = await cdpManager.liquidate(carol)
+    const txC = await troveManager.liquidate(carol)
     assert.isTrue(txC.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(carol))
+    assert.isFalse(await sortedTroves.contains(carol))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
     // E opens trove
-    await borrowerOperations.openLoan(dec(1, 18), erin, { from: erin, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(1, 18), erin, { from: erin, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(1, 18))
 
     // L4: D Liquidated
-    const txD = await cdpManager.liquidate(dennis)
+    const txD = await troveManager.liquidate(dennis)
     assert.isTrue(txD.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(dennis))
+    assert.isFalse(await sortedTroves.contains(dennis))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
     // F opens trove
-    await borrowerOperations.openLoan(dec(1, 18), freddy, { from: freddy, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(1, 18), freddy, { from: freddy, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(1, 18))
 
     // L5: E Liquidated
-    const txE = await cdpManager.liquidate(erin)
+    const txE = await troveManager.liquidate(erin)
     assert.isTrue(txE.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(erin))
+    assert.isFalse(await sortedTroves.contains(erin))
 
     // Get entire coll of A, B, D, E and F
-    const alice_Coll = ((await cdpManager.CDPs(alice))[1]
-      .add(await cdpManager.getPendingETHReward(alice)))
+    const alice_Coll = ((await troveManager.Troves(alice))[1]
+      .add(await troveManager.getPendingETHReward(alice)))
       .toString()
-    const bob_Coll = ((await cdpManager.CDPs(bob))[1]
-      .add(await cdpManager.getPendingETHReward(bob)))
+    const bob_Coll = ((await troveManager.Troves(bob))[1]
+      .add(await troveManager.getPendingETHReward(bob)))
       .toString()
-    const carol_Coll = ((await cdpManager.CDPs(carol))[1]
-      .add(await cdpManager.getPendingETHReward(carol)))
+    const carol_Coll = ((await troveManager.Troves(carol))[1]
+      .add(await troveManager.getPendingETHReward(carol)))
       .toString()
-    const dennis_Coll = ((await cdpManager.CDPs(dennis))[1]
-      .add(await cdpManager.getPendingETHReward(dennis)))
+    const dennis_Coll = ((await troveManager.Troves(dennis))[1]
+      .add(await troveManager.getPendingETHReward(dennis)))
       .toString()
-    const erin_Coll = ((await cdpManager.CDPs(erin))[1]
-      .add(await cdpManager.getPendingETHReward(erin)))
+    const erin_Coll = ((await troveManager.Troves(erin))[1]
+      .add(await troveManager.getPendingETHReward(erin)))
       .toString()
 
-    const freddy_rawColl = (await cdpManager.CDPs(freddy))[1].toString()
-    const freddy_ETHReward = (await cdpManager.getPendingETHReward(freddy)).toString()
+    const freddy_rawColl = (await troveManager.Troves(freddy))[1].toString()
+    const freddy_ETHReward = (await troveManager.getPendingETHReward(freddy)).toString()
 
     /* Expected collateral:
      A-E should have been liquidated
@@ -287,8 +287,8 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     const entireSystemColl = (await activePool.getETH()).add(await defaultPool.getETH()).toString()
     assert.isAtMost(th.getDifference(entireSystemColl, '5925498128746874648'), 1000)
 
-    // check CLV gas compensation
-    assert.equal((await clvToken.balanceOf(owner)).toString(), dec(50, 18))
+    // check LUSD gas compensation
+    assert.equal((await lusdToken.balanceOf(owner)).toString(), dec(50, 18))
   })
 
   // ---Trove adds collateral --- 
@@ -296,21 +296,21 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
   // Test based on scenario in: https://docs.google.com/spreadsheets/d/1F5p3nZy749K5jwO-bwJeTsRoY7ewMfWIQ3QHtokxqzo/edit?usp=sharing
   it("redistribution: A,B,C, D open. Liq(A). B adds coll. Liq(C). B and D have correct coll and debt", async () => {
     // A, B, C open troves
-    await borrowerOperations.openLoan(dec(100000, 18), A, { from: A, value: dec(1000, 'ether') })
-    await borrowerOperations.openLoan(dec(100000, 18), B, { from: B, value: dec(1000, 'ether') })
-    await borrowerOperations.openLoan(dec(100000, 18), C, { from: C, value: dec(1000, 'ether') })
-    await borrowerOperations.openLoan(dec(10, 18), D, { from: D, value: dec(10, 'ether') })
-    await borrowerOperations.openLoan(dec(100000, 18), E, { from: E, value: dec(1000, 'ether') })
+    await borrowerOperations.openTrove(dec(100000, 18), A, { from: A, value: dec(1000, 'ether') })
+    await borrowerOperations.openTrove(dec(100000, 18), B, { from: B, value: dec(1000, 'ether') })
+    await borrowerOperations.openTrove(dec(100000, 18), C, { from: C, value: dec(1000, 'ether') })
+    await borrowerOperations.openTrove(dec(10, 18), D, { from: D, value: dec(10, 'ether') })
+    await borrowerOperations.openTrove(dec(100000, 18), E, { from: E, value: dec(1000, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
     const price = await priceFeed.getPrice()
 
     // Liquidate A
-    // console.log(`ICR A: ${await cdpManager.getCurrentICR(A, price)}`)
-    const txA = await cdpManager.liquidate(A)
+    // console.log(`ICR A: ${await troveManager.getCurrentICR(A, price)}`)
+    const txA = await troveManager.liquidate(A)
     assert.isTrue(txA.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(A))
+    assert.isFalse(await sortedTroves.contains(A))
 
     // Check entireColl for each trove:
     const B_entireColl_1 = (await th.getEntireCollAndDebt(contracts, B)).entireColl
@@ -327,9 +327,9 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     await borrowerOperations.addColl(B, { from: B, value: dec(1, 'ether') })
 
     // Liquidate C
-    const txC = await cdpManager.liquidate(C)
+    const txC = await troveManager.liquidate(C)
     assert.isTrue(txC.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(C))
+    assert.isFalse(await sortedTroves.contains(C))
 
     const B_entireColl_2 = (await th.getEntireCollAndDebt(contracts, B)).entireColl
     const D_entireColl_2 = (await th.getEntireCollAndDebt(contracts, D)).entireColl
@@ -345,9 +345,9 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     await borrowerOperations.addColl(B, { from: B, value: dec(1, 'ether') })
 
     // Liquidate E
-    const txE = await cdpManager.liquidate(E)
+    const txE = await troveManager.liquidate(E)
     assert.isTrue(txE.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(E))
+    assert.isFalse(await sortedTroves.contains(E))
 
     const B_entireColl_3 = (await th.getEntireCollAndDebt(contracts, B)).entireColl
     const D_entireColl_3 = (await th.getEntireCollAndDebt(contracts, D)).entireColl
@@ -362,11 +362,11 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
   // Test based on scenario in: https://docs.google.com/spreadsheets/d/1F5p3nZy749K5jwO-bwJeTsRoY7ewMfWIQ3QHtokxqzo/edit?usp=sharing
   it("redistribution: A,B,C,D open. Liq(A). B adds coll. Liq(C). B and D have correct coll and debt", async () => {
     // A, B, C open troves
-    await borrowerOperations.openLoan(dec(100000, 18), A, { from: A, value: dec(1000, 'ether') })
-    await borrowerOperations.openLoan(dec(100000, 18), B, { from: B, value: dec(1000, 'ether') })
-    await borrowerOperations.openLoan(dec(100000, 18), C, { from: C, value: dec(1000, 'ether') })
-    await borrowerOperations.openLoan(dec(10, 18), D, { from: D, value: dec(10, 'ether') })
-    await borrowerOperations.openLoan(dec(100000, 18), E, { from: E, value: dec(1000, 'ether') })
+    await borrowerOperations.openTrove(dec(100000, 18), A, { from: A, value: dec(1000, 'ether') })
+    await borrowerOperations.openTrove(dec(100000, 18), B, { from: B, value: dec(1000, 'ether') })
+    await borrowerOperations.openTrove(dec(100000, 18), C, { from: C, value: dec(1000, 'ether') })
+    await borrowerOperations.openTrove(dec(10, 18), D, { from: D, value: dec(10, 'ether') })
+    await borrowerOperations.openTrove(dec(100000, 18), E, { from: E, value: dec(1000, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
@@ -380,22 +380,22 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     const E_entireColl_0 = (await th.getEntireCollAndDebt(contracts, E)).entireColl
 
     // entireSystemColl, excluding A 
-    const denominatorColl_1 = (await cdpManager.getEntireSystemColl()).sub(A_entireColl_0)
+    const denominatorColl_1 = (await troveManager.getEntireSystemColl()).sub(A_entireColl_0)
 
     // Liquidate A
-    // console.log(`ICR A: ${await cdpManager.getCurrentICR(A, price)}`)
-    const txA = await cdpManager.liquidate(A)
+    // console.log(`ICR A: ${await troveManager.getCurrentICR(A, price)}`)
+    const txA = await troveManager.liquidate(A)
     assert.isTrue(txA.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(A))
+    assert.isFalse(await sortedTroves.contains(A))
 
     const A_collRedistribution = A_entireColl_0.mul(toBN(995)).div(toBN(1000)) // remove the gas comp
 
     // console.log(`A_collRedistribution: ${A_collRedistribution}`)
     // Check accumulated ETH gain for each trove
-    const B_ETHGain_1 = await cdpManager.getPendingETHReward(B)
-    const C_ETHGain_1 = await cdpManager.getPendingETHReward(C)
-    const D_ETHGain_1 = await cdpManager.getPendingETHReward(D)
-    const E_ETHGain_1 = await cdpManager.getPendingETHReward(E)
+    const B_ETHGain_1 = await troveManager.getPendingETHReward(B)
+    const C_ETHGain_1 = await troveManager.getPendingETHReward(C)
+    const D_ETHGain_1 = await troveManager.getPendingETHReward(D)
+    const E_ETHGain_1 = await troveManager.getPendingETHReward(E)
 
     // Check gains are what we'd expect from a distribution proportional to each trove's entire coll
     const B_expectedPendingETH_1 = A_collRedistribution.mul(B_entireColl_0).div(denominatorColl_1)
@@ -418,19 +418,19 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     const E_entireColl_1 = (await th.getEntireCollAndDebt(contracts, E)).entireColl
 
     // entireSystemColl, excluding C
-    const denominatorColl_2 = (await cdpManager.getEntireSystemColl()).sub(C_entireColl_1)
+    const denominatorColl_2 = (await troveManager.getEntireSystemColl()).sub(C_entireColl_1)
 
     // Liquidate C
-    const txC = await cdpManager.liquidate(C)
+    const txC = await troveManager.liquidate(C)
     assert.isTrue(txC.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(C))
+    assert.isFalse(await sortedTroves.contains(C))
 
     const C_collRedistribution = C_entireColl_1.mul(toBN(995)).div(toBN(1000)) // remove the gas comp
     // console.log(`C_collRedistribution: ${C_collRedistribution}`)
 
-    const B_ETHGain_2 = await cdpManager.getPendingETHReward(B)
-    const D_ETHGain_2 = await cdpManager.getPendingETHReward(D)
-    const E_ETHGain_2 = await cdpManager.getPendingETHReward(E)
+    const B_ETHGain_2 = await troveManager.getPendingETHReward(B)
+    const D_ETHGain_2 = await troveManager.getPendingETHReward(D)
+    const E_ETHGain_2 = await troveManager.getPendingETHReward(E)
 
     // Since B topped up, he has no previous pending ETH gain
     const B_expectedPendingETH_2 = C_collRedistribution.mul(B_entireColl_1).div(denominatorColl_2)
@@ -455,18 +455,18 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     const E_entireColl_2 = (await th.getEntireCollAndDebt(contracts, E)).entireColl
 
     // entireSystemColl, excluding E
-    const denominatorColl_3 = (await cdpManager.getEntireSystemColl()).sub(E_entireColl_2)
+    const denominatorColl_3 = (await troveManager.getEntireSystemColl()).sub(E_entireColl_2)
 
     // Liquidate E
-    const txE = await cdpManager.liquidate(E)
+    const txE = await troveManager.liquidate(E)
     assert.isTrue(txE.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(E))
+    assert.isFalse(await sortedTroves.contains(E))
 
     const E_collRedistribution = E_entireColl_2.mul(toBN(995)).div(toBN(1000)) // remove the gas comp
     // console.log(`E_collRedistribution: ${E_collRedistribution}`)
 
-    const B_ETHGain_3 = await cdpManager.getPendingETHReward(B)
-    const D_ETHGain_3 = await cdpManager.getPendingETHReward(D)
+    const B_ETHGain_3 = await troveManager.getPendingETHReward(B)
+    const D_ETHGain_3 = await troveManager.getPendingETHReward(D)
 
     // Since B topped up, he has no previous pending ETH gain
     const B_expectedPendingETH_3 = E_collRedistribution.mul(B_entireColl_2).div(denominatorColl_3)
@@ -481,17 +481,17 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
 
   it("redistribution: A,B,C Open. Liq(C). B adds coll. Liq(A). B acquires all coll and debt", async () => {
     // A, B, C open troves
-    await borrowerOperations.openLoan(0, alice, { from: alice, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), bob, { from: bob, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), carol, { from: carol, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, alice, { from: alice, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), bob, { from: bob, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), carol, { from: carol, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Carol
-    const txC = await cdpManager.liquidate(carol)
+    const txC = await troveManager.liquidate(carol)
     assert.isTrue(txC.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(carol))
+    assert.isFalse(await sortedTroves.contains(carol))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
@@ -499,43 +499,43 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     //Bob adds 1 ETH to his trove
     await borrowerOperations.addColl(bob, { from: bob, value: dec(1, 'ether') })
 
-    // Alice withdraws 100 CLV
-    await borrowerOperations.withdrawCLV(dec(100, 18), alice, { from: alice })
+    // Alice withdraws 100 LUSD
+    await borrowerOperations.withdrawLUSD(dec(100, 18), alice, { from: alice })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Alice
-    const txA = await cdpManager.liquidate(alice)
+    const txA = await troveManager.liquidate(alice)
     assert.isTrue(txA.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(alice))
+    assert.isFalse(await sortedTroves.contains(alice))
 
-    // Expect Bob now holds all Ether and CLVDebt in the system: 2 + 0.4975+0.4975*0.995+0.995 Ether and 110*3 CLV (10 each for gas compensation)
-    const bob_Coll = ((await cdpManager.CDPs(bob))[1]
-      .add(await cdpManager.getPendingETHReward(bob)))
+    // Expect Bob now holds all Ether and LUSDDebt in the system: 2 + 0.4975+0.4975*0.995+0.995 Ether and 110*3 LUSD (10 each for gas compensation)
+    const bob_Coll = ((await troveManager.Troves(bob))[1]
+      .add(await troveManager.getPendingETHReward(bob)))
       .toString()
 
-    const bob_CLVDebt = ((await cdpManager.CDPs(bob))[0]
-      .add(await cdpManager.getPendingCLVDebtReward(bob)))
+    const bob_LUSDDebt = ((await troveManager.Troves(bob))[0]
+      .add(await troveManager.getPendingLUSDDebtReward(bob)))
       .toString()
 
     assert.isAtMost(th.getDifference(bob_Coll, dec(39875125, 11)), 1000)
-    assert.isAtMost(th.getDifference(bob_CLVDebt, dec(330, 18)), 1000)
+    assert.isAtMost(th.getDifference(bob_LUSDDebt, dec(330, 18)), 1000)
   })
 
   it("redistribution: A,B,C Open. Liq(C). B tops up coll. D Opens. Liq(D). Distributes correct rewards.", async () => {
     // A, B, C open troves
-    await borrowerOperations.openLoan(0, alice, { from: alice, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), bob, { from: bob, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), carol, { from: carol, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, alice, { from: alice, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), bob, { from: bob, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), carol, { from: carol, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Carol
-    const txC = await cdpManager.liquidate(carol)
+    const txC = await troveManager.liquidate(carol)
     assert.isTrue(txC.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(carol))
+    assert.isFalse(await sortedTroves.contains(carol))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
@@ -544,82 +544,82 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     await borrowerOperations.addColl(bob, { from: bob, value: dec(1, 'ether') })
 
     // D opens trove
-    await borrowerOperations.openLoan(dec(100, 18), dennis, { from: dennis, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), dennis, { from: dennis, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate D
-    const txA = await cdpManager.liquidate(dennis)
+    const txA = await troveManager.liquidate(dennis)
     assert.isTrue(txA.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(dennis))
+    assert.isFalse(await sortedTroves.contains(dennis))
 
     /* Bob rewards:
-     L1: 1/2*0.995 ETH, 55 CLV
-     L2: (2.4975/3.995)*0.995 = 0.622 ETH , 110*(2.4975/3.995)= 68.77 CLVDebt
+     L1: 1/2*0.995 ETH, 55 LUSD
+     L2: (2.4975/3.995)*0.995 = 0.622 ETH , 110*(2.4975/3.995)= 68.77 LUSDDebt
 
     coll: 3.1195 ETH
-    debt: 233.77 CLVDebt
+    debt: 233.77 LUSDDebt
 
      Alice rewards:
-    L1 1/2*0.995 ETH, 55 CLV
-    L2 (1.4975/3.995)*0.995 = 0.3730 ETH, 110*(1.4975/3.995) = 41.23 CLVDebt
+    L1 1/2*0.995 ETH, 55 LUSD
+    L2 (1.4975/3.995)*0.995 = 0.3730 ETH, 110*(1.4975/3.995) = 41.23 LUSDDebt
 
     coll: 1.8705 ETH
-    debt: 106.23 CLVDebt
+    debt: 106.23 LUSDDebt
 
     totalColl: 4.99 ETH
-    totalDebt 330 CLV (includes 10 each for gas compensation)
+    totalDebt 330 LUSD (includes 10 each for gas compensation)
     */
-    const bob_Coll = ((await cdpManager.CDPs(bob))[1]
-      .add(await cdpManager.getPendingETHReward(bob)))
+    const bob_Coll = ((await troveManager.Troves(bob))[1]
+      .add(await troveManager.getPendingETHReward(bob)))
       .toString()
 
-    const bob_CLVDebt = ((await cdpManager.CDPs(bob))[0]
-      .add(await cdpManager.getPendingCLVDebtReward(bob)))
+    const bob_LUSDDebt = ((await troveManager.Troves(bob))[0]
+      .add(await troveManager.getPendingLUSDDebtReward(bob)))
       .toString()
 
-    const alice_Coll = ((await cdpManager.CDPs(alice))[1]
-      .add(await cdpManager.getPendingETHReward(alice)))
+    const alice_Coll = ((await troveManager.Troves(alice))[1]
+      .add(await troveManager.getPendingETHReward(alice)))
       .toString()
 
-    const alice_CLVDebt = ((await cdpManager.CDPs(alice))[0]
-      .add(await cdpManager.getPendingCLVDebtReward(alice)))
+    const alice_LUSDDebt = ((await troveManager.Troves(alice))[0]
+      .add(await troveManager.getPendingLUSDDebtReward(alice)))
       .toString()
 
     assert.isAtMost(th.getDifference(bob_Coll, '3119530663329161512'), 1000)
-    assert.isAtMost(th.getDifference(bob_CLVDebt, '233767209011264071710'), 10000)
+    assert.isAtMost(th.getDifference(bob_LUSDDebt, '233767209011264071710'), 10000)
 
     assert.isAtMost(th.getDifference(alice_Coll, '1870469336670838700'), 1000)
-    assert.isAtMost(th.getDifference(alice_CLVDebt, '106232790988735928295'), 10000)
+    assert.isAtMost(th.getDifference(alice_LUSDDebt, '106232790988735928295'), 10000)
 
-    // check CLV gas compensation
-    assert.equal((await clvToken.balanceOf(owner)).toString(), dec(20, 18))
+    // check LUSD gas compensation
+    assert.equal((await lusdToken.balanceOf(owner)).toString(), dec(20, 18))
   })
 
   it("redistribution: Trove with the majority stake tops up. A,B,C, D open. Liq(D). C tops up. E Enters, Liq(E). Distributes correct rewards", async () => {
     const _998_Ether = '998000000000000000000'
     // A, B, C open troves
-    await borrowerOperations.openLoan(0, alice, { from: alice, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(0, bob, { from: bob, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(0, carol, { from: carol, value: _998_Ether })
-    await borrowerOperations.openLoan(dec(1, 23), dennis, { from: dennis, value: dec(1000, 'ether') })
+    await borrowerOperations.openTrove(0, alice, { from: alice, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, bob, { from: bob, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, carol, { from: carol, value: _998_Ether })
+    await borrowerOperations.openTrove(dec(1, 23), dennis, { from: dennis, value: dec(1000, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Dennis
-    const txD = await cdpManager.liquidate(dennis)
+    const txD = await troveManager.liquidate(dennis)
     assert.isTrue(txD.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(dennis))
+    assert.isFalse(await sortedTroves.contains(dennis))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
 
     // Expected rewards:  alice: 1 ETH, bob: 1 ETH, carol: 998 ETH
-    const alice_ETHReward_1 = await cdpManager.getPendingETHReward(alice)
-    const bob_ETHReward_1 = await cdpManager.getPendingETHReward(bob)
-    const carol_ETHReward_1 = await cdpManager.getPendingETHReward(carol)
+    const alice_ETHReward_1 = await troveManager.getPendingETHReward(alice)
+    const bob_ETHReward_1 = await troveManager.getPendingETHReward(bob)
+    const carol_ETHReward_1 = await troveManager.getPendingETHReward(carol)
 
     //Expect 1000 + 1000*0.995 ETH in system now
     const entireSystemColl_1 = (await activePool.getETH()).add(await defaultPool.getETH()).toString()
@@ -637,15 +637,15 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     assert.equal(entireSystemColl_2, '1996000000000000000000')
 
     // E opens with another 1996 ETH
-    await borrowerOperations.openLoan(dec(2, 23), erin, { from: erin, value: '1996000000000000000000' })
+    await borrowerOperations.openTrove(dec(2, 23), erin, { from: erin, value: '1996000000000000000000' })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Erin
-    const txE = await cdpManager.liquidate(erin)
+    const txE = await troveManager.liquidate(erin)
     assert.isTrue(txE.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(erin))
+    assert.isFalse(await sortedTroves.contains(erin))
 
     /* Expected ETH rewards: 
      Carol = 1992.01/1996 * 1996*0.995 = 1982.05 ETH
@@ -661,16 +661,16 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     total = 3982.02 ETH
     */
 
-    const alice_Coll = ((await cdpManager.CDPs(alice))[1]
-      .add(await cdpManager.getPendingETHReward(alice)))
+    const alice_Coll = ((await troveManager.Troves(alice))[1]
+      .add(await troveManager.getPendingETHReward(alice)))
       .toString()
 
-    const bob_Coll = ((await cdpManager.CDPs(bob))[1]
-      .add(await cdpManager.getPendingETHReward(bob)))
+    const bob_Coll = ((await troveManager.Troves(bob))[1]
+      .add(await troveManager.getPendingETHReward(bob)))
       .toString()
 
-    const carol_Coll = ((await cdpManager.CDPs(carol))[1]
-      .add(await cdpManager.getPendingETHReward(carol)))
+    const carol_Coll = ((await troveManager.Troves(carol))[1]
+      .add(await troveManager.getPendingETHReward(carol)))
       .toString()
 
     assert.isAtMost(th.getDifference(alice_Coll, dec(3980025, 12)), 1000)
@@ -681,33 +681,33 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     const entireSystemColl_3 = (await activePool.getETH()).add(await defaultPool.getETH()).toString()
     assert.equal(entireSystemColl_3, '3982020000000000000000')
 
-    // check CLV gas compensation
-    assert.equal((await clvToken.balanceOf(owner)).toString(), dec(20, 18))
+    // check LUSD gas compensation
+    assert.equal((await lusdToken.balanceOf(owner)).toString(), dec(20, 18))
   })
 
   it("redistribution: Trove with the majority stake tops up. A,B,C, D open. Liq(D). A, B, C top up. E Enters, Liq(E). Distributes correct rewards", async () => {
     const _998_Ether = '998000000000000000000'
     // A, B, C open troves
-    await borrowerOperations.openLoan(0, alice, { from: alice, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(0, bob, { from: bob, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(0, carol, { from: carol, value: _998_Ether })
-    await borrowerOperations.openLoan(dec(1, 23), dennis, { from: dennis, value: dec(1000, 'ether') })
+    await borrowerOperations.openTrove(0, alice, { from: alice, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, bob, { from: bob, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, carol, { from: carol, value: _998_Ether })
+    await borrowerOperations.openTrove(dec(1, 23), dennis, { from: dennis, value: dec(1000, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Dennis
-    const txD = await cdpManager.liquidate(dennis)
+    const txD = await troveManager.liquidate(dennis)
     assert.isTrue(txD.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(dennis))
+    assert.isFalse(await sortedTroves.contains(dennis))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
 
     // Expected rewards:  alice: 1 ETH, bob: 1 ETH, carol: 998 ETH (*0.995)
-    const alice_ETHReward_1 = await cdpManager.getPendingETHReward(alice)
-    const bob_ETHReward_1 = await cdpManager.getPendingETHReward(bob)
-    const carol_ETHReward_1 = await cdpManager.getPendingETHReward(carol)
+    const alice_ETHReward_1 = await troveManager.getPendingETHReward(alice)
+    const bob_ETHReward_1 = await troveManager.getPendingETHReward(bob)
+    const carol_ETHReward_1 = await troveManager.getPendingETHReward(carol)
 
     //Expect 1995 ETH in system now
     const entireSystemColl_1 = (await activePool.getETH()).add(await defaultPool.getETH()).toString()
@@ -729,15 +729,15 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     assert.equal(entireSystemColl_2, '1998000000000000000000')
 
     // E opens with another 1998 ETH
-    await borrowerOperations.openLoan(dec(2, 23), erin, { from: erin, value: '1998000000000000000000' })
+    await borrowerOperations.openTrove(dec(2, 23), erin, { from: erin, value: '1998000000000000000000' })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Erin
-    const txE = await cdpManager.liquidate(erin)
+    const txE = await troveManager.liquidate(erin)
     assert.isTrue(txE.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(erin))
+    assert.isFalse(await sortedTroves.contains(erin))
 
     /* Expected ETH rewards: 
      Carol = 1992.01/1998 * 1998*0.995 = 1982.04995 ETH
@@ -753,16 +753,16 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     total = 3986.01 ETH
     */
 
-    const alice_Coll = ((await cdpManager.CDPs(alice))[1]
-      .add(await cdpManager.getPendingETHReward(alice)))
+    const alice_Coll = ((await troveManager.Troves(alice))[1]
+      .add(await troveManager.getPendingETHReward(alice)))
       .toString()
 
-    const bob_Coll = ((await cdpManager.CDPs(bob))[1]
-      .add(await cdpManager.getPendingETHReward(bob)))
+    const bob_Coll = ((await troveManager.Troves(bob))[1]
+      .add(await troveManager.getPendingETHReward(bob)))
       .toString()
 
-    const carol_Coll = ((await cdpManager.CDPs(carol))[1]
-      .add(await cdpManager.getPendingETHReward(carol)))
+    const carol_Coll = ((await troveManager.Troves(carol))[1]
+      .add(await troveManager.getPendingETHReward(carol)))
       .toString()
 
     assert.isAtMost(th.getDifference(alice_Coll, dec(5975025, 12)), 1000)
@@ -773,25 +773,25 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     const entireSystemColl_3 = (await activePool.getETH()).add(await defaultPool.getETH()).toString()
     assert.equal(entireSystemColl_3, '3986010000000000000000')
 
-    // check CLV gas compensation
-    assert.equal((await clvToken.balanceOf(owner)).toString(), dec(20, 18))
+    // check LUSD gas compensation
+    assert.equal((await lusdToken.balanceOf(owner)).toString(), dec(20, 18))
   })
 
   // --- Trove withdraws collateral ---
 
   it("redistribution: A,B,C Open. Liq(C). B withdraws coll. Liq(A). B acquires all coll and debt", async () => {
     // A, B, C open troves
-    await borrowerOperations.openLoan(0, alice, { from: alice, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), bob, { from: bob, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), carol, { from: carol, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, alice, { from: alice, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), bob, { from: bob, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), carol, { from: carol, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Carol
-    const txC = await cdpManager.liquidate(carol)
+    const txC = await troveManager.liquidate(carol)
     assert.isTrue(txC.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(carol))
+    assert.isFalse(await sortedTroves.contains(carol))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
@@ -799,47 +799,47 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     //Bob withdraws 0.5 ETH from his trove
     await borrowerOperations.withdrawColl(dec(500, 'finney'), bob, { from: bob })
 
-    // Alice withdraws 100 CLV
-    await borrowerOperations.withdrawCLV(dec(100, 18), alice, { from: alice })
+    // Alice withdraws 100 LUSD
+    await borrowerOperations.withdrawLUSD(dec(100, 18), alice, { from: alice })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Alice
-    const txA = await cdpManager.liquidate(alice)
+    const txA = await troveManager.liquidate(alice)
     assert.isTrue(txA.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(alice))
+    assert.isFalse(await sortedTroves.contains(alice))
 
-    // Expect Bob now holds all Ether and CLVDebt in the system: 2.5 Ether and 330 CLV
+    // Expect Bob now holds all Ether and LUSDDebt in the system: 2.5 Ether and 330 LUSD
     // 1 + 0.995/2 - 0.5 + 1.4975*0.995
-    const bob_Coll = ((await cdpManager.CDPs(bob))[1]
-      .add(await cdpManager.getPendingETHReward(bob)))
+    const bob_Coll = ((await troveManager.Troves(bob))[1]
+      .add(await troveManager.getPendingETHReward(bob)))
       .toString()
 
-    const bob_CLVDebt = ((await cdpManager.CDPs(bob))[0]
-      .add(await cdpManager.getPendingCLVDebtReward(bob)))
+    const bob_LUSDDebt = ((await troveManager.Troves(bob))[0]
+      .add(await troveManager.getPendingLUSDDebtReward(bob)))
       .toString()
 
     assert.isAtMost(th.getDifference(bob_Coll, '2487512500000000000'), 1000)
-    assert.isAtMost(th.getDifference(bob_CLVDebt, dec(330, 18)), 1000)
+    assert.isAtMost(th.getDifference(bob_LUSDDebt, dec(330, 18)), 1000)
 
-    // check CLV gas compensation
-    assert.equal((await clvToken.balanceOf(owner)).toString(), dec(20, 18))
+    // check LUSD gas compensation
+    assert.equal((await lusdToken.balanceOf(owner)).toString(), dec(20, 18))
   })
 
   it("redistribution: A,B,C Open. Liq(C). B withdraws coll. D Opens. Liq(D). Distributes correct rewards.", async () => {
     // A, B, C open troves
-    await borrowerOperations.openLoan(0, alice, { from: alice, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), bob, { from: bob, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), carol, { from: carol, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, alice, { from: alice, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), bob, { from: bob, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), carol, { from: carol, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Carol
-    const txC = await cdpManager.liquidate(carol)
+    const txC = await troveManager.liquidate(carol)
     assert.isTrue(txC.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(carol))
+    assert.isFalse(await sortedTroves.contains(carol))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
@@ -848,87 +848,87 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     await borrowerOperations.withdrawColl(dec(500, 'finney'), bob, { from: bob })
 
     // D opens trove
-    await borrowerOperations.openLoan(dec(100, 18), dennis, { from: dennis, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), dennis, { from: dennis, value: dec(1, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate D
-    const txA = await cdpManager.liquidate(dennis)
+    const txA = await troveManager.liquidate(dennis)
     assert.isTrue(txA.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(dennis))
+    assert.isFalse(await sortedTroves.contains(dennis))
 
     /* Bob rewards:
-     L1: 0.4975 ETH, 55 CLV
-     L2: (0.9975/2.495)*0.995 = 0.3978 ETH , 110*(0.9975/2.495)= 43.98 CLVDebt
+     L1: 0.4975 ETH, 55 LUSD
+     L2: (0.9975/2.495)*0.995 = 0.3978 ETH , 110*(0.9975/2.495)= 43.98 LUSDDebt
 
     coll: (1 + 0.4975 - 0.5 + 0.3968) = 1.3953 ETH
-    debt: (110 + 55 + 43.98 = 208.98 CLVDebt 
+    debt: (110 + 55 + 43.98 = 208.98 LUSDDebt 
 
      Alice rewards:
-    L1 0.4975, 55 CLV
-    L2 (1.4975/2.495)*0.995 = 0.5972 ETH, 110*(1.4975/2.495) = 66.022 CLVDebt
+    L1 0.4975, 55 LUSD
+    L2 (1.4975/2.495)*0.995 = 0.5972 ETH, 110*(1.4975/2.495) = 66.022 LUSDDebt
 
     coll: (1 + 0.4975 + 0.5972) = 2.0947 ETH
-    debt: (10 + 55 + 66.022) = 121.022 CLV Debt
+    debt: (10 + 55 + 66.022) = 121.022 LUSD Debt
 
     totalColl: 3.49 ETH
-    totalDebt 340 CLV (Includes 10 in each trove for gas compensation)
+    totalDebt 340 LUSD (Includes 10 in each trove for gas compensation)
     */
-    const bob_Coll = ((await cdpManager.CDPs(bob))[1]
-      .add(await cdpManager.getPendingETHReward(bob)))
+    const bob_Coll = ((await troveManager.Troves(bob))[1]
+      .add(await troveManager.getPendingETHReward(bob)))
       .toString()
 
-    const bob_CLVDebt = ((await cdpManager.CDPs(bob))[0]
-      .add(await cdpManager.getPendingCLVDebtReward(bob)))
+    const bob_LUSDDebt = ((await troveManager.Troves(bob))[0]
+      .add(await troveManager.getPendingLUSDDebtReward(bob)))
       .toString()
 
-    const alice_Coll = ((await cdpManager.CDPs(alice))[1]
-      .add(await cdpManager.getPendingETHReward(alice)))
+    const alice_Coll = ((await troveManager.Troves(alice))[1]
+      .add(await troveManager.getPendingETHReward(alice)))
       .toString()
 
-    const alice_CLVDebt = ((await cdpManager.CDPs(alice))[0]
-      .add(await cdpManager.getPendingCLVDebtReward(alice)))
+    const alice_LUSDDebt = ((await troveManager.Troves(alice))[0]
+      .add(await troveManager.getPendingLUSDDebtReward(alice)))
       .toString()
 
     assert.isAtMost(th.getDifference(bob_Coll, '1395300601202404955'), 1000)
-    assert.isAtMost(th.getDifference(bob_CLVDebt, '208977955911823642050'), 10000)
+    assert.isAtMost(th.getDifference(bob_LUSDDebt, '208977955911823642050'), 10000)
 
     assert.isAtMost(th.getDifference(alice_Coll, '2094699398797595257'), 1000)
-    assert.isAtMost(th.getDifference(alice_CLVDebt, '131022044088176343730'), 10000)
+    assert.isAtMost(th.getDifference(alice_LUSDDebt, '131022044088176343730'), 10000)
 
     const entireSystemColl = (await activePool.getETH()).add(await defaultPool.getETH()).toString()
     assert.equal(entireSystemColl, '3490000000000000000')
-    const entireSystemDebt = (await activePool.getCLVDebt()).add(await defaultPool.getCLVDebt()).toString()
+    const entireSystemDebt = (await activePool.getLUSDDebt()).add(await defaultPool.getLUSDDebt()).toString()
     assert.equal(entireSystemDebt, '340000000000000000000')
 
-    // check CLV gas compensation
-    assert.equal((await clvToken.balanceOf(owner)).toString(), dec(20, 18))
+    // check LUSD gas compensation
+    assert.equal((await lusdToken.balanceOf(owner)).toString(), dec(20, 18))
   })
 
   it("redistribution: Trove with the majority stake withdraws. A,B,C,D open. Liq(D). C withdraws some coll. E Enters, Liq(E). Distributes correct rewards", async () => {
     const _998_Ether = '998000000000000000000'
     // A, B, C open troves
-    await borrowerOperations.openLoan(0, alice, { from: alice, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(0, bob, { from: bob, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(0, carol, { from: carol, value: _998_Ether })
-    await borrowerOperations.openLoan(dec(1, 23), dennis, { from: dennis, value: dec(1000, 'ether') })
+    await borrowerOperations.openTrove(0, alice, { from: alice, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, bob, { from: bob, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, carol, { from: carol, value: _998_Ether })
+    await borrowerOperations.openTrove(dec(1, 23), dennis, { from: dennis, value: dec(1000, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Dennis
-    const txD = await cdpManager.liquidate(dennis)
+    const txD = await troveManager.liquidate(dennis)
     assert.isTrue(txD.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(dennis))
+    assert.isFalse(await sortedTroves.contains(dennis))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
 
     // Expected rewards:  alice: 1 ETH, bob: 1 ETH, carol: 998 ETH (*0.995)
-    const alice_ETHReward_1 = await cdpManager.getPendingETHReward(alice)
-    const bob_ETHReward_1 = await cdpManager.getPendingETHReward(bob)
-    const carol_ETHReward_1 = await cdpManager.getPendingETHReward(carol)
+    const alice_ETHReward_1 = await troveManager.getPendingETHReward(alice)
+    const bob_ETHReward_1 = await troveManager.getPendingETHReward(bob)
+    const carol_ETHReward_1 = await troveManager.getPendingETHReward(carol)
 
     //Expect 1995 ETH in system now
     const entireSystemColl_1 = (await activePool.getETH()).add(await defaultPool.getETH()).toString()
@@ -946,15 +946,15 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     assert.equal(entireSystemColl_2, '1994000000000000000000')
 
     // E opens with another 1994 ETH
-    await borrowerOperations.openLoan(dec(2, 23), erin, { from: erin, value: '1994000000000000000000' })
+    await borrowerOperations.openTrove(dec(2, 23), erin, { from: erin, value: '1994000000000000000000' })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Erin
-    const txE = await cdpManager.liquidate(erin)
+    const txE = await troveManager.liquidate(erin)
     assert.isTrue(txE.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(erin))
+    assert.isFalse(await sortedTroves.contains(erin))
 
     /* Expected ETH rewards: 
      Carol = 1990.01/1994 * 1994*0.995 = 1980.05995 ETH
@@ -970,16 +970,16 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     total = 3978.03 ETH
     */
 
-    const alice_Coll = ((await cdpManager.CDPs(alice))[1]
-      .add(await cdpManager.getPendingETHReward(alice)))
+    const alice_Coll = ((await troveManager.Troves(alice))[1]
+      .add(await troveManager.getPendingETHReward(alice)))
       .toString()
 
-    const bob_Coll = ((await cdpManager.CDPs(bob))[1]
-      .add(await cdpManager.getPendingETHReward(bob)))
+    const bob_Coll = ((await troveManager.Troves(bob))[1]
+      .add(await troveManager.getPendingETHReward(bob)))
       .toString()
 
-    const carol_Coll = ((await cdpManager.CDPs(carol))[1]
-      .add(await cdpManager.getPendingETHReward(carol)))
+    const carol_Coll = ((await troveManager.Troves(carol))[1]
+      .add(await troveManager.getPendingETHReward(carol)))
       .toString()
 
     assert.isAtMost(th.getDifference(alice_Coll, dec(3980025, 12)), 1000)
@@ -990,33 +990,33 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     const entireSystemColl_3 = (await activePool.getETH()).add(await defaultPool.getETH()).toString()
     assert.equal(entireSystemColl_3, '3978030000000000000000')
 
-    // check CLV gas compensation
-    assert.equal((await clvToken.balanceOf(owner)).toString(), dec(20, 18))
+    // check LUSD gas compensation
+    assert.equal((await lusdToken.balanceOf(owner)).toString(), dec(20, 18))
   })
 
   it("redistribution: Trove with the majority stake withdraws. A,B,C,D open. Liq(D). A, B, C withdraw. E Enters, Liq(E). Distributes correct rewards", async () => {
     const _998_Ether = '998000000000000000000'
     // A, B, C open troves
-    await borrowerOperations.openLoan(0, alice, { from: alice, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(0, bob, { from: bob, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(0, carol, { from: carol, value: _998_Ether })
-    await borrowerOperations.openLoan(dec(1, 23), dennis, { from: dennis, value: dec(1000, 'ether') })
+    await borrowerOperations.openTrove(0, alice, { from: alice, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, bob, { from: bob, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(0, carol, { from: carol, value: _998_Ether })
+    await borrowerOperations.openTrove(dec(1, 23), dennis, { from: dennis, value: dec(1000, 'ether') })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Dennis
-    const txD = await cdpManager.liquidate(dennis)
+    const txD = await troveManager.liquidate(dennis)
     assert.isTrue(txD.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(dennis))
+    assert.isFalse(await sortedTroves.contains(dennis))
 
     // Price bounces back to 200 $/E
     await priceFeed.setPrice(dec(200, 18))
 
     // Expected rewards:  alice: 1 ETH, bob: 1 ETH, carol: 998 ETH (*0.995)
-    const alice_ETHReward_1 = await cdpManager.getPendingETHReward(alice)
-    const bob_ETHReward_1 = await cdpManager.getPendingETHReward(bob)
-    const carol_ETHReward_1 = await cdpManager.getPendingETHReward(carol)
+    const alice_ETHReward_1 = await troveManager.getPendingETHReward(alice)
+    const bob_ETHReward_1 = await troveManager.getPendingETHReward(bob)
+    const carol_ETHReward_1 = await troveManager.getPendingETHReward(carol)
 
     //Expect 1995 ETH in system now
     const entireSystemColl_1 = (await activePool.getETH()).add(await defaultPool.getETH()).toString()
@@ -1032,16 +1032,16 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     await borrowerOperations.withdrawColl(dec(500, 'finney'), bob, { from: bob })
     await borrowerOperations.withdrawColl(dec(500, 'finney'), carol, { from: carol })
 
-    const alice_Coll_1 = ((await cdpManager.CDPs(alice))[1]
-      .add(await cdpManager.getPendingETHReward(alice)))
+    const alice_Coll_1 = ((await troveManager.Troves(alice))[1]
+      .add(await troveManager.getPendingETHReward(alice)))
       .toString()
 
-    const bob_Coll_1 = ((await cdpManager.CDPs(bob))[1]
-      .add(await cdpManager.getPendingETHReward(bob)))
+    const bob_Coll_1 = ((await troveManager.Troves(bob))[1]
+      .add(await troveManager.getPendingETHReward(bob)))
       .toString()
 
-    const carol_Coll_1 = ((await cdpManager.CDPs(carol))[1]
-      .add(await cdpManager.getPendingETHReward(carol)))
+    const carol_Coll_1 = ((await troveManager.Troves(carol))[1]
+      .add(await troveManager.getPendingETHReward(carol)))
       .toString()
 
     assert.isAtMost(th.getDifference(alice_Coll_1, '1495000000000000000'), 1000)
@@ -1053,15 +1053,15 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     assert.equal(entireSystemColl_2, '1993500000000000000000')
 
     // E opens with another 1993.5 ETH
-    await borrowerOperations.openLoan(dec(2, 23), erin, { from: erin, value: '1993500000000000000000' })
+    await borrowerOperations.openTrove(dec(2, 23), erin, { from: erin, value: '1993500000000000000000' })
 
     // Price drops to 100 $/E
     await priceFeed.setPrice(dec(100, 18))
 
     // Liquidate Erin
-    const txE = await cdpManager.liquidate(erin)
+    const txE = await troveManager.liquidate(erin)
     assert.isTrue(txE.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(erin))
+    assert.isFalse(await sortedTroves.contains(erin))
 
     /* Expected ETH rewards: 
      Carol = 1990.51/1993.5 * 1993.5*0.995 = 1980.55745 ETH
@@ -1077,16 +1077,16 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     total = 3977.0325 ETH
     */
 
-    const alice_Coll_2 = ((await cdpManager.CDPs(alice))[1]
-      .add(await cdpManager.getPendingETHReward(alice)))
+    const alice_Coll_2 = ((await troveManager.Troves(alice))[1]
+      .add(await troveManager.getPendingETHReward(alice)))
       .toString()
 
-    const bob_Coll_2 = ((await cdpManager.CDPs(bob))[1]
-      .add(await cdpManager.getPendingETHReward(bob)))
+    const bob_Coll_2 = ((await troveManager.Troves(bob))[1]
+      .add(await troveManager.getPendingETHReward(bob)))
       .toString()
 
-    const carol_Coll_2 = ((await cdpManager.CDPs(carol))[1]
-      .add(await cdpManager.getPendingETHReward(carol)))
+    const carol_Coll_2 = ((await troveManager.Troves(carol))[1]
+      .add(await troveManager.getPendingETHReward(carol)))
       .toString()
 
     assert.isAtMost(th.getDifference(alice_Coll_2, dec(2982525, 12)), 1000)
@@ -1097,31 +1097,31 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     const entireSystemColl_3 = (await activePool.getETH()).add(await defaultPool.getETH()).toString()
     assert.equal(entireSystemColl_3, '3977032500000000000000')
 
-    // check CLV gas compensation
-    assert.equal((await clvToken.balanceOf(owner)).toString(), dec(20, 18))
+    // check LUSD gas compensation
+    assert.equal((await lusdToken.balanceOf(owner)).toString(), dec(20, 18))
   })
 
   // For calculations of correct values used in test, see scenario 1:
   // https://docs.google.com/spreadsheets/d/1F5p3nZy749K5jwO-bwJeTsRoY7ewMfWIQ3QHtokxqzo/edit?usp=sharing
   it("redistribution, all operations: A,B,C open. Liq(A). D opens. B adds, C withdraws. Liq(B). E & F open. D adds. Liq(F). All 1 ETH operations. Distributes correct rewards", async () => {
     // A, B, C open troves
-    await borrowerOperations.openLoan(dec(100, 18), alice, { from: alice, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), bob, { from: bob, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), carol, { from: carol, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), alice, { from: alice, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), bob, { from: bob, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), carol, { from: carol, value: dec(1, 'ether') })
 
     // Price drops to 1 $/E
     await priceFeed.setPrice(dec(1, 18))
 
     // Liquidate A
-    const txA = await cdpManager.liquidate(alice)
+    const txA = await troveManager.liquidate(alice)
     assert.isTrue(txA.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(alice))
+    assert.isFalse(await sortedTroves.contains(alice))
 
     // Price rises to 1000
     await priceFeed.setPrice(dec(1000, 18))
 
     // D opens trove
-    await borrowerOperations.openLoan(dec(100, 18), dennis, { from: dennis, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), dennis, { from: dennis, value: dec(1, 'ether') })
 
     //Bob adds 1 ETH to his trove
     await borrowerOperations.addColl(bob, { from: bob, value: dec(1, 'ether') })
@@ -1133,16 +1133,16 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     await priceFeed.setPrice(dec(1, 18))
 
     // Liquidate B
-    const txB = await cdpManager.liquidate(bob)
+    const txB = await troveManager.liquidate(bob)
     assert.isTrue(txB.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(bob))
+    assert.isFalse(await sortedTroves.contains(bob))
 
     // Price rises to 1000
     await priceFeed.setPrice(dec(1000, 18))
 
     // E and F open troves
-    await borrowerOperations.openLoan(dec(100, 18), erin, { from: erin, value: dec(1, 'ether') })
-    await borrowerOperations.openLoan(dec(100, 18), freddy, { from: freddy, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), erin, { from: erin, value: dec(1, 'ether') })
+    await borrowerOperations.openTrove(dec(100, 18), freddy, { from: freddy, value: dec(1, 'ether') })
 
     // D tops up
     await borrowerOperations.addColl(dennis, { from: dennis, value: dec(1, 'ether') })
@@ -1151,19 +1151,19 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     await priceFeed.setPrice(dec(1, 18))
 
     // Liquidate F
-    const txF = await cdpManager.liquidate(freddy)
+    const txF = await troveManager.liquidate(freddy)
     assert.isTrue(txF.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(freddy))
+    assert.isFalse(await sortedTroves.contains(freddy))
 
     // Grab remaining troves' collateral
-    const carol_rawColl = (await cdpManager.CDPs(carol))[1].toString()
-    const carol_pendingETHReward = (await cdpManager.getPendingETHReward(carol)).toString()
+    const carol_rawColl = (await troveManager.Troves(carol))[1].toString()
+    const carol_pendingETHReward = (await troveManager.getPendingETHReward(carol)).toString()
 
-    const dennis_rawColl = (await cdpManager.CDPs(dennis))[1].toString()
-    const dennis_pendingETHReward = (await cdpManager.getPendingETHReward(dennis)).toString()
+    const dennis_rawColl = (await troveManager.Troves(dennis))[1].toString()
+    const dennis_pendingETHReward = (await troveManager.getPendingETHReward(dennis)).toString()
 
-    const erin_rawColl = (await cdpManager.CDPs(erin))[1].toString()
-    const erin_pendingETHReward = (await cdpManager.getPendingETHReward(erin)).toString()
+    const erin_rawColl = (await troveManager.Troves(erin))[1].toString()
+    const erin_pendingETHReward = (await troveManager.getPendingETHReward(erin)).toString()
 
     // Check raw collateral of C, D, E
     assert.isAtMost(th.getDifference(carol_rawColl, dec(4975, 14)), 1000)
@@ -1183,13 +1183,13 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     assert.isAtMost(th.getDifference(defaultColl, '1820571765442400000'), 1000000)
 
     // Check system snapshots
-    const totalStakesSnapshot = (await cdpManager.totalStakesSnapshot()).toString()
-    const totalCollateralSnapshot = (await cdpManager.totalCollateralSnapshot()).toString()
+    const totalStakesSnapshot = (await troveManager.totalStakesSnapshot()).toString()
+    const totalCollateralSnapshot = (await troveManager.totalCollateralSnapshot()).toString()
     assert.isAtMost(th.getDifference(totalStakesSnapshot, '1502195536109430000'), 1000000)
     assert.isAtMost(th.getDifference(totalCollateralSnapshot, '6977512500000000000'), 1000000)
 
-    // check CLV gas compensation
-    assert.equal((await clvToken.balanceOf(owner)).toString(), dec(30, 18))
+    // check LUSD gas compensation
+    assert.equal((await lusdToken.balanceOf(owner)).toString(), dec(30, 18))
   })
 
   // For calculations of correct values used in test, see scenario 2:
@@ -1200,27 +1200,27 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     B: 8901 ETH
     C: 23.902 ETH
     */
-    await borrowerOperations.openLoan(dec(90, 18), alice, { from: alice, value: '450000000000000000000' })
-    await borrowerOperations.openLoan(dec(90, 18), bob, { from: bob, value: '8901000000000000000000' })
-    await borrowerOperations.openLoan(dec(90, 18), carol, { from: carol, value: '23902000000000000000' })
+    await borrowerOperations.openTrove(dec(90, 18), alice, { from: alice, value: '450000000000000000000' })
+    await borrowerOperations.openTrove(dec(90, 18), bob, { from: bob, value: '8901000000000000000000' })
+    await borrowerOperations.openTrove(dec(90, 18), carol, { from: carol, value: '23902000000000000000' })
 
     // Price drops 
     await priceFeed.setPrice('1')
 
     // Liquidate A
-    const txA = await cdpManager.liquidate(alice)
+    const txA = await troveManager.liquidate(alice)
     assert.isTrue(txA.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(alice))
+    assert.isFalse(await sortedTroves.contains(alice))
 
     // Check rewards for B and C
-    assert.isAtMost(th.getDifference(await cdpManager.getPendingETHReward(bob), '446550869690221816199'), 1000000)
-    assert.isAtMost(th.getDifference(await cdpManager.getPendingETHReward(carol), '1199130309778191572'), 1000000)
+    assert.isAtMost(th.getDifference(await troveManager.getPendingETHReward(bob), '446550869690221816199'), 1000000)
+    assert.isAtMost(th.getDifference(await troveManager.getPendingETHReward(carol), '1199130309778191572'), 1000000)
 
     // Price rises 
     await priceFeed.setPrice(dec(1, 27))
 
     // D opens trove: 0.035 ETH
-    await borrowerOperations.openLoan(dec(100, 18), dennis, { from: dennis, value: '35000000000000000' })
+    await borrowerOperations.openTrove(dec(100, 18), dennis, { from: dennis, value: '35000000000000000' })
 
     // Bob adds 11.33909 ETH to his trove
     await borrowerOperations.addColl(bob, { from: bob, value: '11339090000000000000' })
@@ -1232,13 +1232,13 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     await priceFeed.setPrice('1')
 
     // Liquidate B
-    const txB = await cdpManager.liquidate(bob)
+    const txB = await troveManager.liquidate(bob)
     assert.isTrue(txB.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(bob))
+    assert.isFalse(await sortedTroves.contains(bob))
 
     // Check rewards for C and D
-    assert.isAtMost(th.getDifference(await cdpManager.getPendingETHReward(carol), '9279940897343843971610'), 10000000)
-    assert.isAtMost(th.getDifference(await cdpManager.getPendingETHReward(dennis), '32154612547926497256'), 10000000)
+    assert.isAtMost(th.getDifference(await troveManager.getPendingETHReward(carol), '9279940897343843971610'), 10000000)
+    assert.isAtMost(th.getDifference(await troveManager.getPendingETHReward(dennis), '32154612547926497256'), 10000000)
 
     // Price rises 
     await priceFeed.setPrice(dec(1, 27))
@@ -1247,8 +1247,8 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     E: 10000 ETH
     F: 0.0007 ETH
     */
-    await borrowerOperations.openLoan(dec(100, 18), erin, { from: erin, value: dec(1, 22) })
-    await borrowerOperations.openLoan(dec(100, 18), freddy, { from: freddy, value: '700000000000000' })
+    await borrowerOperations.openTrove(dec(100, 18), erin, { from: erin, value: dec(1, 22) })
+    await borrowerOperations.openTrove(dec(100, 18), freddy, { from: freddy, value: '700000000000000' })
 
     // D tops up
     await borrowerOperations.addColl(dennis, { from: dennis, value: dec(1, 'ether') })
@@ -1257,22 +1257,22 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     await priceFeed.setPrice('1')
 
     // Liquidate F
-    const txF = await cdpManager.liquidate(freddy)
+    const txF = await troveManager.liquidate(freddy)
     assert.isTrue(txF.receipt.status)
-    assert.isFalse(await sortedCDPs.contains(freddy))
+    assert.isFalse(await sortedTroves.contains(freddy))
 
     // Grab remaining troves' collateral
-    const carol_rawColl = (await cdpManager.CDPs(carol))[1].toString()
-    const carol_pendingETHReward = (await cdpManager.getPendingETHReward(carol)).toString()
-    const carol_Stake = (await cdpManager.CDPs(carol))[2].toString()
+    const carol_rawColl = (await troveManager.Troves(carol))[1].toString()
+    const carol_pendingETHReward = (await troveManager.getPendingETHReward(carol)).toString()
+    const carol_Stake = (await troveManager.Troves(carol))[2].toString()
 
-    const dennis_rawColl = (await cdpManager.CDPs(dennis))[1].toString()
-    const dennis_pendingETHReward = (await cdpManager.getPendingETHReward(dennis)).toString()
-    const dennis_Stake = (await cdpManager.CDPs(dennis))[2].toString()
+    const dennis_rawColl = (await troveManager.Troves(dennis))[1].toString()
+    const dennis_pendingETHReward = (await troveManager.getPendingETHReward(dennis)).toString()
+    const dennis_Stake = (await troveManager.Troves(dennis))[2].toString()
 
-    const erin_rawColl = (await cdpManager.CDPs(erin))[1].toString()
-    const erin_pendingETHReward = (await cdpManager.getPendingETHReward(erin)).toString()
-    const erin_Stake = (await cdpManager.CDPs(erin))[2].toString()
+    const erin_rawColl = (await troveManager.Troves(erin))[1].toString()
+    const erin_pendingETHReward = (await troveManager.getPendingETHReward(erin)).toString()
+    const erin_Stake = (await troveManager.Troves(erin))[2].toString()
 
     // Check raw collateral of C, D, E
     assert.isAtMost(th.getDifference(carol_rawColl, '10101130309778191929'), 1000000)
@@ -1292,13 +1292,13 @@ contract('CDPManager - Redistribution reward calculations', async accounts => {
     assert.isAtMost(th.getDifference(defaultColl, '9279941593843843293140'), 20000000)
 
     // Check system snapshots
-    const totalStakesSnapshot = (await cdpManager.totalStakesSnapshot()).toString()
-    const totalCollateralSnapshot = (await cdpManager.totalCollateralSnapshot()).toString()
+    const totalStakesSnapshot = (await troveManager.totalStakesSnapshot()).toString()
+    const totalCollateralSnapshot = (await troveManager.totalCollateralSnapshot()).toString()
     assert.isAtMost(th.getDifference(totalStakesSnapshot, '20006587547157500000'), 20000000)
     // TODO: is this acceptable rounding error
     assert.isAtMost(th.getDifference(totalCollateralSnapshot, '19323232338512800000000'), 2000000000000)
 
-    // check CLV gas compensation
-    assert.equal((await clvToken.balanceOf(owner)).toString(), dec(30, 18))
+    // check LUSD gas compensation
+    assert.equal((await lusdToken.balanceOf(owner)).toString(), dec(30, 18))
   })
 })

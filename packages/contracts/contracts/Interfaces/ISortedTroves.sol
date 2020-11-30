@@ -2,17 +2,17 @@
 
 pragma solidity 0.6.11;
 
-// Common interface for the SortedCDPs Doubly Linked List.
-interface ISortedCDPs {
+// Common interface for the SortedTroves Doubly Linked List.
+interface ISortedTroves {
 
     // --- Events ---
     
-    event SortedCDPsAddressChanged(address _sortedDoublyLLAddress);
+    event SortedTrovesAddressChanged(address _sortedDoublyLLAddress);
     event BorrowerOperationsAddressChanged(address _borrowerOperationsAddress);
 
     // --- Functions ---
     
-    function setParams(uint256 _size, address _CDPManagerAddress, address _borrowerOperationsAddress) external;
+    function setParams(uint256 _size, address _TroveManagerAddress, address _borrowerOperationsAddress) external;
 
     function insert(address _id, uint256 _ICR, uint price, address _prevId, address _nextId) external;
 

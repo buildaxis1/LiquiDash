@@ -2,19 +2,19 @@
 
 pragma solidity 0.6.11;
 
-import "./Interfaces/ICDPManager.sol";
+import "./Interfaces/ITroveManager.sol";
 import "./Interfaces/IPool.sol";
 import "./Interfaces/IStabilityPool.sol";
 import "./Interfaces/ICollSurplusPool.sol";
-import "./Interfaces/ICLVToken.sol";
-import "./Interfaces/ISortedCDPs.sol";
+import "./Interfaces/ILUSDToken.sol";
+import "./Interfaces/ISortedTroves.sol";
 import "./Interfaces/IPriceFeed.sol";
 import "./Interfaces/ILQTYStaking.sol";
 import "./Dependencies/LiquityBase.sol";
 import "./Dependencies/Ownable.sol";
 import "./Dependencies/console.sol";
 
-contract CDPManager is LiquityBase, Ownable, ICDPManager {
+contract TroveManager is LiquityBase, Ownable, ITroveManager {
 
     // --- Connected contract declarations ---
 
@@ -28,15 +28,15 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
 
     ICollSurplusPool collSurplusPool;
 
-    ICLVToken public clvToken;
+    ILUSDToken public lusdToken;
 
     IPriceFeed public priceFeed;
 
     ILQTYStaking public lqtyStaking;
     address public lqtyStakingAddress;
 
-    // A doubly linked list of CDPs, sorted by their sorted by their collateral ratios
-    ISortedCDPs public sortedCDPs;
+    // A doubly linked list of Troves, sorted by their sorted by their collateral ratios
+    ISortedTroves public sortedTroves;
 
     // --- Data structures ---
 
@@ -57,7 +57,7 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     enum Status { nonExistent, active, closed }
 
     // Store the necessary data for a trove
-    struct CDP {
+    struct Trove {
         uint debt;
         uint coll;
         uint stake;
@@ -65,7 +65,7 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         uint128 arrayIndex;
     }
 
-    mapping (address => CDP) public CDPs;
+    mapping (address => Trove) public Troves;
 
     uint public totalStakes;
 
@@ -76,28 +76,28 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     uint public totalCollateralSnapshot;
 
     /*
-    * L_ETH and L_CLVDebt track the sums of accumulated liquidation rewards per unit staked. During its lifetime, each stake earns:
+    * L_ETH and L_LUSDDebt track the sums of accumulated liquidation rewards per unit staked. During its lifetime, each stake earns:
     *
     * An ETH gain of ( stake * [L_ETH - L_ETH(0)] )
-    * A CLVDebt increase  of ( stake * [L_CLVDebt - L_CLVDebt(0)] )
+    * A LUSDDebt increase  of ( stake * [L_LUSDDebt - L_LUSDDebt(0)] )
     *
-    * Where L_ETH(0) and L_CLVDebt(0) are snapshots of L_ETH and L_CLVDebt for the active CDP taken at the instant the stake was made
+    * Where L_ETH(0) and L_LUSDDebt(0) are snapshots of L_ETH and L_LUSDDebt for the active Trove taken at the instant the stake was made
     */
     uint public L_ETH;
-    uint public L_CLVDebt;
+    uint public L_LUSDDebt;
 
     // Map addresses with active troves to their RewardSnapshot
     mapping (address => RewardSnapshot) public rewardSnapshots;
 
-    // Object containing the ETH and CLV snapshots for a given active trove
-    struct RewardSnapshot { uint ETH; uint CLVDebt;}
+    // Object containing the ETH and LUSD snapshots for a given active trove
+    struct RewardSnapshot { uint ETH; uint LUSDDebt;}
 
     // Array of all active trove addresses - used to to compute an approximate hint off-chain, for the sorted list insertion
-    address[] public CDPOwners;
+    address[] public TroveOwners;
 
     // Error trackers for the trove redistribution calculation
     uint public lastETHError_Redistribution;
-    uint public lastCLVDebtError_Redistribution;
+    uint public lastLUSDDebtError_Redistribution;
 
     /* 
     * --- Variable container structs for liquidations ---
@@ -108,7 +108,7 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
 
     struct LocalVariables_OuterLiquidationFunction {
         uint price;
-        uint CLVInStabPool;
+        uint LUSDInStabPool;
         bool recoveryModeAtStart;
         uint liquidatedDebt;
         uint liquidatedColl;
@@ -121,7 +121,7 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     }
 
     struct LocalVariables_LiquidationSequence {
-        uint remainingCLVInStabPool;
+        uint remainingLUSDInStabPool;
         uint i;
         uint ICR;
         address user;
@@ -131,10 +131,10 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     }
 
     struct LiquidationValues {
-        uint entireCDPDebt;
-        uint entireCDPColl;
+        uint entireTroveDebt;
+        uint entireTroveColl;
         uint collGasCompensation;
-        uint CLVGasCompensation;
+        uint LUSDGasCompensation;
         uint debtToOffset;
         uint collToSendToSP;
         uint debtToRedistribute;
@@ -150,7 +150,7 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         uint totalCollInSequence;
         uint totalDebtInSequence;
         uint totalCollGasCompensation;
-        uint totalCLVGasCompensation;
+        uint totalLUSDGasCompensation;
         uint totalDebtToOffset;
         uint totalCollToSendToSP;
         uint totalDebtToRedistribute;
@@ -165,7 +165,7 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     // --- Variable container structs for redemptions ---
 
     struct RedemptionTotals {
-        uint totalCLVToRedeem;
+        uint totalLUSDToRedeem;
         uint totalETHDrawn;
         uint ETHFee;
         uint ETHToSendToRedeemer;
@@ -173,16 +173,16 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     }
 
     struct SingleRedemptionValues {
-        uint CLVLot;
+        uint LUSDLot;
         uint ETHLot;
     }
 
     // --- Events ---
 
-    event Liquidation(uint _liquidatedDebt, uint _liquidatedColl, uint _collGasCompensation, uint _CLVGasCompensation);
-    event Redemption(uint _attemptedCLVAmount, uint _actualCLVAmount, uint _ETHSent, uint _ETHFee);
+    event Liquidation(uint _liquidatedDebt, uint _liquidatedColl, uint _collGasCompensation, uint _LUSDGasCompensation);
+    event Redemption(uint _attemptedLUSDAmount, uint _actualLUSDAmount, uint _ETHSent, uint _ETHFee);
 
-    enum CDPManagerOperation {
+    enum TroveManagerOperation {
         applyPendingRewards,
         liquidateInNormalMode,
         liquidateInRecoveryMode,
@@ -190,9 +190,9 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         redeemCollateral
     }
 
-    event CDPCreated(address indexed _borrower, uint _arrayIndex);
-    event CDPUpdated(address indexed _borrower, uint _debt, uint _coll, uint _stake, CDPManagerOperation _operation);
-    event CDPLiquidated(address indexed _borrower, uint _debt, uint _coll, CDPManagerOperation _operation);
+    event TroveCreated(address indexed _borrower, uint _arrayIndex);
+    event TroveUpdated(address indexed _borrower, uint _debt, uint _coll, uint _stake, TroveManagerOperation _operation);
+    event TroveLiquidated(address indexed _borrower, uint _debt, uint _coll, TroveManagerOperation _operation);
 
     // --- Dependency setter ---
 
@@ -203,8 +203,8 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         address _stabilityPoolAddress,
         address _collSurplusPoolAddress,
         address _priceFeedAddress,
-        address _clvTokenAddress,
-        address _sortedCDPsAddress,
+        address _lusdTokenAddress,
+        address _sortedTrovesAddress,
         address _lqtyStakingAddress
     )
         external
@@ -217,8 +217,8 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         stabilityPool = IStabilityPool(_stabilityPoolAddress);
         collSurplusPool = ICollSurplusPool(_collSurplusPoolAddress);
         priceFeed = IPriceFeed(_priceFeedAddress);
-        clvToken = ICLVToken(_clvTokenAddress);
-        sortedCDPs = ISortedCDPs(_sortedCDPsAddress);
+        lusdToken = ILUSDToken(_lusdTokenAddress);
+        sortedTroves = ISortedTroves(_sortedTrovesAddress);
         lqtyStakingAddress = _lqtyStakingAddress;
         lqtyStaking = ILQTYStaking(_lqtyStakingAddress);
 
@@ -228,8 +228,8 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         emit StabilityPoolAddressChanged(_stabilityPoolAddress);
         emit CollSurplusPoolAddressChanged(_collSurplusPoolAddress);
         emit PriceFeedAddressChanged(_priceFeedAddress);
-        emit CLVTokenAddressChanged(_clvTokenAddress);
-        emit SortedCDPsAddressChanged(_sortedCDPsAddress);
+        emit LUSDTokenAddressChanged(_lusdTokenAddress);
+        emit SortedTrovesAddressChanged(_sortedTrovesAddress);
         emit LQTYStakingAddressChanged(_lqtyStakingAddress);
 
         _renounceOwnership();
@@ -237,19 +237,19 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
 
     // --- Getters ---
 
-    function getCDPOwnersCount() external view override returns (uint) {
-        return CDPOwners.length;
+    function getTroveOwnersCount() external view override returns (uint) {
+        return TroveOwners.length;
     }
 
-    function getTroveFromCDPOwnersArray(uint _index) external view override returns (address) {
-        return CDPOwners[_index];
+    function getTroveFromTroveOwnersArray(uint _index) external view override returns (address) {
+        return TroveOwners[_index];
     }
 
-    // --- CDP Liquidation functions ---
+    // --- Trove Liquidation functions ---
 
     // Single liquidation function. Closes the trove if its ICR is lower than the minimum collateral ratio. 
     function liquidate(address _borrower) external override {
-        _requireCDPisActive(_borrower);
+        _requireTroveisActive(_borrower);
 
         address[] memory borrowers = new address[](1);
         borrowers[0] = _borrower;
@@ -259,61 +259,61 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     // --- Inner single liquidation functions ---
 
     // Liquidate one trove, in Normal Mode.
-    function _liquidateNormalMode(address _borrower, uint _CLVInStabPool) internal returns (LiquidationValues memory V) {
+    function _liquidateNormalMode(address _borrower, uint _LUSDInStabPool) internal returns (LiquidationValues memory V) {
         LocalVariables_InnerSingleLiquidateFunction memory L;
 
-        (V.entireCDPDebt,
-        V.entireCDPColl,
+        (V.entireTroveDebt,
+        V.entireTroveColl,
         L.pendingDebtReward,
         L.pendingCollReward) = getEntireDebtAndColl(_borrower);
 
         _movePendingTroveRewardsToActivePool(L.pendingDebtReward, L.pendingCollReward);
         _removeStake(_borrower);
 
-        V.collGasCompensation = _getCollGasCompensation(V.entireCDPColl);
-        V.CLVGasCompensation = CLV_GAS_COMPENSATION;
-        uint collToLiquidate = V.entireCDPColl.sub(V.collGasCompensation);
+        V.collGasCompensation = _getCollGasCompensation(V.entireTroveColl);
+        V.LUSDGasCompensation = LUSD_GAS_COMPENSATION;
+        uint collToLiquidate = V.entireTroveColl.sub(V.collGasCompensation);
 
         (V.debtToOffset,
         V.collToSendToSP,
         V.debtToRedistribute,
-        V.collToRedistribute) = _getOffsetAndRedistributionVals(V.entireCDPDebt, collToLiquidate, _CLVInStabPool);
+        V.collToRedistribute) = _getOffsetAndRedistributionVals(V.entireTroveDebt, collToLiquidate, _LUSDInStabPool);
 
-        _closeCDP(_borrower);
-        emit CDPLiquidated(_borrower, V.entireCDPDebt, V.entireCDPColl, CDPManagerOperation.liquidateInNormalMode);
+        _closeTrove(_borrower);
+        emit TroveLiquidated(_borrower, V.entireTroveDebt, V.entireTroveColl, TroveManagerOperation.liquidateInNormalMode);
 
         return V;
     }
 
     // Liquidate one trove, in Recovery Mode.
-    function _liquidateRecoveryMode(address _borrower, uint _ICR, uint _CLVInStabPool, uint _TCR) internal returns (LiquidationValues memory V) {
+    function _liquidateRecoveryMode(address _borrower, uint _ICR, uint _LUSDInStabPool, uint _TCR) internal returns (LiquidationValues memory V) {
         LocalVariables_InnerSingleLiquidateFunction memory L;
         
-        if (CDPOwners.length <= 1) { return V; } // don't liquidate if last trove
+        if (TroveOwners.length <= 1) { return V; } // don't liquidate if last trove
 
-        (V.entireCDPDebt,
-        V.entireCDPColl,
+        (V.entireTroveDebt,
+        V.entireTroveColl,
         L.pendingDebtReward,
         L.pendingCollReward) = getEntireDebtAndColl(_borrower);
 
         _movePendingTroveRewardsToActivePool(L.pendingDebtReward, L.pendingCollReward);
 
-        V.collGasCompensation = _getCollGasCompensation(V.entireCDPColl);
-        // In case of a partial liquidation, V.CLVGasCompensation will be overwritten to zero, in the third branch below
-        V.CLVGasCompensation = CLV_GAS_COMPENSATION;
-        L.collToLiquidate = V.entireCDPColl.sub(V.collGasCompensation);
+        V.collGasCompensation = _getCollGasCompensation(V.entireTroveColl);
+        // In case of a partial liquidation, V.LUSDGasCompensation will be overwritten to zero, in the third branch below
+        V.LUSDGasCompensation = LUSD_GAS_COMPENSATION;
+        L.collToLiquidate = V.entireTroveColl.sub(V.collGasCompensation);
 
-        // If ICR <= 100%, purely redistribute the CDP across all active CDPs
+        // If ICR <= 100%, purely redistribute the Trove across all active Troves
         if (_ICR <= _100pct) {
             _removeStake(_borrower);
 
             V.debtToOffset = 0;
             V.collToSendToSP = 0;
-            V.debtToRedistribute = V.entireCDPDebt;
+            V.debtToRedistribute = V.entireTroveDebt;
             V.collToRedistribute = L.collToLiquidate;
 
-            _closeCDP(_borrower);
-            emit CDPLiquidated(_borrower, V.entireCDPDebt, V.entireCDPColl, CDPManagerOperation.liquidateInRecoveryMode);
+            _closeTrove(_borrower);
+            emit TroveLiquidated(_borrower, V.entireTroveDebt, V.entireTroveColl, TroveManagerOperation.liquidateInRecoveryMode);
 
         // If 100% < ICR < MCR, offset as much as possible, and redistribute the remainder
         } else if ((_ICR > _100pct) && (_ICR < MCR)) {
@@ -322,23 +322,23 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
             (V.debtToOffset,
             V.collToSendToSP,
             V.debtToRedistribute,
-            V.collToRedistribute) = _getOffsetAndRedistributionVals(V.entireCDPDebt, L.collToLiquidate, _CLVInStabPool);
+            V.collToRedistribute) = _getOffsetAndRedistributionVals(V.entireTroveDebt, L.collToLiquidate, _LUSDInStabPool);
 
-            _closeCDP(_borrower);
-            emit CDPLiquidated(_borrower, V.entireCDPDebt, V.entireCDPColl, CDPManagerOperation.liquidateInRecoveryMode);
+            _closeTrove(_borrower);
+            emit TroveLiquidated(_borrower, V.entireTroveDebt, V.entireTroveColl, TroveManagerOperation.liquidateInRecoveryMode);
 
         /* 
         * If 110% <= ICR < current TCR (accounting for the preceding liquidations in the current sequence)
-        * and there is CLV in the Stability Pool, only offset it as much as possible, with no redistribution.
+        * and there is LUSD in the Stability Pool, only offset it as much as possible, with no redistribution.
         */
         } else if ((_ICR >= MCR) && (_ICR < _TCR)) {
-            assert(_CLVInStabPool != 0);
+            assert(_LUSDInStabPool != 0);
 
             _removeStake(_borrower);
             
-            V = _getFullOrPartialOffsetVals(_borrower, V.entireCDPDebt, V.entireCDPColl, _CLVInStabPool);
+            V = _getFullOrPartialOffsetVals(_borrower, V.entireTroveDebt, V.entireTroveColl, _LUSDInStabPool);
 
-            _closeCDP(_borrower);
+            _closeTrove(_borrower);
         }
         else if (_ICR >= _TCR) {
             LiquidationValues memory zeroVals;
@@ -355,24 +355,24 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     (
         uint _debt,
         uint _coll,
-        uint _CLVInStabPool
+        uint _LUSDInStabPool
     )
         internal
         pure
         returns (uint debtToOffset, uint collToSendToSP, uint debtToRedistribute, uint collToRedistribute)
     {
-        if (_CLVInStabPool > 0) {
+        if (_LUSDInStabPool > 0) {
         /* 
         * Offset as much debt & collateral as possible against the Stability Pool, and redistribute the remainder
         * between all active troves.
         *
-        *  If the trove's debt is larger than the deposited CLV in the Stability Pool:
+        *  If the trove's debt is larger than the deposited LUSD in the Stability Pool:
         *
-        *  - Offset an amount of the trove's debt equal to the CLV in the Stability Pool
+        *  - Offset an amount of the trove's debt equal to the LUSD in the Stability Pool
         *  - Send a fraction of the trove's collateral to the Stability Pool, equal to the fraction of its offset debt
         *
         */
-            debtToOffset = LiquityMath._min(_debt, _CLVInStabPool);
+            debtToOffset = LiquityMath._min(_debt, _LUSDInStabPool);
             collToSendToSP = _coll.mul(debtToOffset).div(_debt);
             debtToRedistribute = _debt.sub(debtToOffset);
             collToRedistribute = _coll.sub(collToSendToSP);
@@ -392,83 +392,83 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     function _getFullOrPartialOffsetVals
     (
         address _borrower,
-        uint _entireCDPDebt,
-        uint _entireCDPColl,
-        uint _CLVInStabPool
+        uint _entireTroveDebt,
+        uint _entireTroveColl,
+        uint _LUSDInStabPool
     )
         internal
         returns (LiquidationValues memory V)
     {
-        V.entireCDPDebt = _entireCDPDebt;
-        V.entireCDPColl = _entireCDPColl;
+        V.entireTroveDebt = _entireTroveDebt;
+        V.entireTroveColl = _entireTroveColl;
 
         // When Stability Pool can fully absorb the trove's debt, perform a full offset
-        if (_entireCDPDebt <= _CLVInStabPool) {
-            V.collGasCompensation = _getCollGasCompensation(_entireCDPColl);
-            V.CLVGasCompensation = CLV_GAS_COMPENSATION;
+        if (_entireTroveDebt <= _LUSDInStabPool) {
+            V.collGasCompensation = _getCollGasCompensation(_entireTroveColl);
+            V.LUSDGasCompensation = LUSD_GAS_COMPENSATION;
 
-            V.debtToOffset = _entireCDPDebt;
-            V.collToSendToSP = _entireCDPColl.sub(V.collGasCompensation);
+            V.debtToOffset = _entireTroveDebt;
+            V.collToSendToSP = _entireTroveColl.sub(V.collGasCompensation);
             V.debtToRedistribute = 0;
             V.collToRedistribute = 0;
 
-            emit CDPLiquidated(_borrower, _entireCDPDebt, _entireCDPColl, CDPManagerOperation.liquidateInRecoveryMode);
+            emit TroveLiquidated(_borrower, _entireTroveDebt, _entireTroveColl, TroveManagerOperation.liquidateInRecoveryMode);
         }
         /* 
         * When trove's debt is greater than the Stability Pool, perform a partial liquidation: offset as much as possible,
         * and do not redistribute the remainder. The trove remains active, with a reduced collateral and debt.
         *
         * ETH gas compensation is based on and drawn from the collateral fraction that corresponds to the partial offset. 
-        * CLV gas compensation is left untouched. 
+        * LUSD gas compensation is left untouched. 
         *
         * Since ETH gas comp is drawn purely from the *liquidated* portion, the trove is left with the same ICR as before the 
         * liquidation.
         */
-        else if (_entireCDPDebt > _CLVInStabPool) {
+        else if (_entireTroveDebt > _LUSDInStabPool) {
             // Remaining debt in the trove is lower-bounded by the trove's gas compensation
-            V.partialNewDebt = LiquityMath._max(_entireCDPDebt.sub(_CLVInStabPool), CLV_GAS_COMPENSATION);
+            V.partialNewDebt = LiquityMath._max(_entireTroveDebt.sub(_LUSDInStabPool), LUSD_GAS_COMPENSATION);
           
-            V.debtToOffset = _entireCDPDebt.sub(V.partialNewDebt);
+            V.debtToOffset = _entireTroveDebt.sub(V.partialNewDebt);
 
-            uint collFraction = _entireCDPColl.mul(V.debtToOffset).div(_entireCDPDebt);
+            uint collFraction = _entireTroveColl.mul(V.debtToOffset).div(_entireTroveDebt);
             V.collGasCompensation = _getCollGasCompensation(collFraction);
           
-            V.CLVGasCompensation = 0;  // CLV gas compensation remains untouched
+            V.LUSDGasCompensation = 0;  // LUSD gas compensation remains untouched
 
             V.collToSendToSP = collFraction.sub(V.collGasCompensation);
             V.collToRedistribute = 0;
             V.debtToRedistribute = 0;
 
             V.partialAddr = _borrower;
-            V.partialNewColl = _entireCDPColl.sub(collFraction);
+            V.partialNewColl = _entireTroveColl.sub(collFraction);
 
             // Get the partial trove's neighbours, so we can re-insert it later to the same position
-            V.partialUpperHint = sortedCDPs.getPrev(_borrower);  
-            V.partialLowerHint = sortedCDPs.getNext(_borrower);
+            V.partialUpperHint = sortedTroves.getPrev(_borrower);  
+            V.partialLowerHint = sortedTroves.getNext(_borrower);
         }
     }
 
     /* 
-    * Liquidate a sequence of troves. Closes a maximum number of n under-collateralized CDPs,
+    * Liquidate a sequence of troves. Closes a maximum number of n under-collateralized Troves,
     * starting from the one with the lowest collateral ratio in the system, and moving upwards
     */
-    function liquidateCDPs(uint _n) external override {
+    function liquidateTroves(uint _n) external override {
         LocalVariables_OuterLiquidationFunction memory L;
 
         LiquidationTotals memory T;
 
         L.price = priceFeed.getPrice();
-        L.CLVInStabPool = stabilityPool.getTotalCLVDeposits();
+        L.LUSDInStabPool = stabilityPool.getTotalLUSDDeposits();
         L.recoveryModeAtStart = checkRecoveryMode();
 
         // Perform the appropriate liquidation sequence - tally the values, and obtain their totals
         if (L.recoveryModeAtStart == true) {
-            T = _getTotalsFromLiquidateCDPsSequence_RecoveryMode(L.price, L.CLVInStabPool, _n);
+            T = _getTotalsFromLiquidateTrovesSequence_RecoveryMode(L.price, L.LUSDInStabPool, _n);
         } else if (L.recoveryModeAtStart == false) {
-            T = _getTotalsFromLiquidateCDPsSequence_NormalMode(L.price, L.CLVInStabPool, _n);
+            T = _getTotalsFromLiquidateTrovesSequence_NormalMode(L.price, L.LUSDInStabPool, _n);
         }
 
-        // Move liquidated ETH and CLV to the appropriate pools
+        // Move liquidated ETH and LUSD to the appropriate pools
         stabilityPool.offset(T.totalDebtToOffset, T.totalCollToSendToSP);
         _redistributeDebtAndColl(T.totalDebtToRedistribute, T.totalCollToRedistribute);
 
@@ -478,20 +478,20 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
 
         L.liquidatedDebt = T.totalDebtInSequence.sub(T.partialNewDebt);
         L.liquidatedColl = T.totalCollInSequence.sub(T.totalCollGasCompensation).sub(T.partialNewColl);
-        emit Liquidation(L.liquidatedDebt, L.liquidatedColl, T.totalCollGasCompensation, T.totalCLVGasCompensation);
+        emit Liquidation(L.liquidatedDebt, L.liquidatedColl, T.totalCollGasCompensation, T.totalLUSDGasCompensation);
 
         // Send gas compensation to caller
-        _sendGasCompensation(msg.sender, T.totalCLVGasCompensation, T.totalCollGasCompensation);
+        _sendGasCompensation(msg.sender, T.totalLUSDGasCompensation, T.totalCollGasCompensation);
     }
 
     /*
-    * This function is used when the liquidateCDPs sequence starts during Recovery Mode. However, it
+    * This function is used when the liquidateTroves sequence starts during Recovery Mode. However, it
     * handle the case where the system *leaves* Recovery Mode, part way through the liquidation sequence
     */
-    function _getTotalsFromLiquidateCDPsSequence_RecoveryMode
+    function _getTotalsFromLiquidateTrovesSequence_RecoveryMode
     (
         uint _price,
-        uint _CLVInStabPool,
+        uint _LUSDInStabPool,
         uint _n
     )
         internal
@@ -500,26 +500,26 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         LocalVariables_LiquidationSequence memory L;
         LiquidationValues memory V;
 
-        L.remainingCLVInStabPool = _CLVInStabPool;
+        L.remainingLUSDInStabPool = _LUSDInStabPool;
         L.backToNormalMode = false;
-        L.entireSystemDebt = activePool.getCLVDebt().add(defaultPool.getCLVDebt());
+        L.entireSystemDebt = activePool.getLUSDDebt().add(defaultPool.getLUSDDebt());
         L.entireSystemColl = activePool.getETH().add(defaultPool.getETH());
 
         L.i = 0;
         while (L.i < _n) {
-            L.user = sortedCDPs.getLast();
+            L.user = sortedTroves.getLast();
             L.ICR = getCurrentICR(L.user, _price);
 
             if (L.backToNormalMode == false) {
                 // Break the loop if ICR is greater than MCR and Stability Pool is empty
-                if (L.ICR >= MCR && L.remainingCLVInStabPool == 0) { break; }
+                if (L.ICR >= MCR && L.remainingLUSDInStabPool == 0) { break; }
 
                 uint TCR = LiquityMath._computeCR(L.entireSystemColl, L.entireSystemDebt, _price);
         
-                V = _liquidateRecoveryMode(L.user, L.ICR, L.remainingCLVInStabPool, TCR);
+                V = _liquidateRecoveryMode(L.user, L.ICR, L.remainingLUSDInStabPool, TCR);
 
                 // Update aggregate trackers
-                L.remainingCLVInStabPool = L.remainingCLVInStabPool.sub(V.debtToOffset);
+                L.remainingLUSDInStabPool = L.remainingLUSDInStabPool.sub(V.debtToOffset);
                 L.entireSystemDebt = L.entireSystemDebt.sub(V.debtToOffset);
                 L.entireSystemColl = L.entireSystemColl.sub(V.collToSendToSP);
 
@@ -532,26 +532,26 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
                 L.backToNormalMode = !_checkPotentialRecoveryMode(L.entireSystemColl, L.entireSystemDebt, _price);
             }
             else if (L.backToNormalMode == true && L.ICR < MCR) {
-                V = _liquidateNormalMode(L.user, L.remainingCLVInStabPool);
+                V = _liquidateNormalMode(L.user, L.remainingLUSDInStabPool);
 
-                L.remainingCLVInStabPool = L.remainingCLVInStabPool.sub(V.debtToOffset);
+                L.remainingLUSDInStabPool = L.remainingLUSDInStabPool.sub(V.debtToOffset);
 
                 // Add liquidation values to their respective running totals
                 T = _addLiquidationValuesToTotals(T, V);
 
-            }  else break;  // break if the loop reaches a CDP with ICR >= MCR
+            }  else break;  // break if the loop reaches a Trove with ICR >= MCR
 
-            // Break the loop if it reaches the first CDP in the sorted list
-            if (L.user == sortedCDPs.getFirst()) { break; }
+            // Break the loop if it reaches the first Trove in the sorted list
+            if (L.user == sortedTroves.getFirst()) { break; }
 
             L.i++;
         }
     }
 
-    function _getTotalsFromLiquidateCDPsSequence_NormalMode
+    function _getTotalsFromLiquidateTrovesSequence_NormalMode
     (
         uint _price,
-        uint _CLVInStabPool,
+        uint _LUSDInStabPool,
         uint _n
     )
         internal
@@ -560,25 +560,25 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         LocalVariables_LiquidationSequence memory L;
         LiquidationValues memory V;
 
-        L.remainingCLVInStabPool = _CLVInStabPool;
+        L.remainingLUSDInStabPool = _LUSDInStabPool;
 
         L.i = 0;
         while (L.i < _n) {
-            L.user = sortedCDPs.getLast();
+            L.user = sortedTroves.getLast();
             L.ICR = getCurrentICR(L.user, _price);
 
             if (L.ICR < MCR) {
-                V = _liquidateNormalMode(L.user, L.remainingCLVInStabPool);
+                V = _liquidateNormalMode(L.user, L.remainingLUSDInStabPool);
 
-                L.remainingCLVInStabPool = L.remainingCLVInStabPool.sub(V.debtToOffset);
+                L.remainingLUSDInStabPool = L.remainingLUSDInStabPool.sub(V.debtToOffset);
 
                 // Add liquidation values to their respective running totals
                 T = _addLiquidationValuesToTotals(T, V);
 
-            } else break;  // break if the loop reaches a CDP with ICR >= MCR
+            } else break;  // break if the loop reaches a Trove with ICR >= MCR
 
-            // Break the loop if it reaches the first CDP in the sorted list
-            if (L.user == sortedCDPs.getFirst()) { break; }
+            // Break the loop if it reaches the first Trove in the sorted list
+            if (L.user == sortedTroves.getFirst()) { break; }
             L.i++;
         }
     }
@@ -588,23 +588,23 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     * a partial liquidation is performed, so it's up to the caller to order the troves in the _troveArray parameter.
     */
     function batchLiquidateTroves(address[] memory _troveArray) public override {
-        require(_troveArray.length != 0, "CDPManager: Calldata address array must not be empty");
+        require(_troveArray.length != 0, "TroveManager: Calldata address array must not be empty");
 
         LocalVariables_OuterLiquidationFunction memory L;
         LiquidationTotals memory T;
 
         L.price = priceFeed.getPrice();
-        L.CLVInStabPool = stabilityPool.getTotalCLVDeposits();
+        L.LUSDInStabPool = stabilityPool.getTotalLUSDDeposits();
         L.recoveryModeAtStart = checkRecoveryMode();
 
         // Perform the appropriate liquidation sequence - tally values and obtain their totals.
         if (L.recoveryModeAtStart == true) {
-           T = _getTotalFromBatchLiquidate_RecoveryMode(L.price, L.CLVInStabPool, _troveArray);
+           T = _getTotalFromBatchLiquidate_RecoveryMode(L.price, L.LUSDInStabPool, _troveArray);
         } else if (L.recoveryModeAtStart == false) {
-            T = _getTotalsFromBatchLiquidate_NormalMode(L.price, L.CLVInStabPool, _troveArray);
+            T = _getTotalsFromBatchLiquidate_NormalMode(L.price, L.LUSDInStabPool, _troveArray);
         }
 
-        // Move liquidated ETH and CLV to the appropriate pools
+        // Move liquidated ETH and LUSD to the appropriate pools
         stabilityPool.offset(T.totalDebtToOffset, T.totalCollToSendToSP);
         _redistributeDebtAndColl(T.totalDebtToRedistribute, T.totalCollToRedistribute);
 
@@ -614,10 +614,10 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
 
         L.liquidatedDebt = T.totalDebtInSequence.sub(T.partialNewDebt);
         L.liquidatedColl = T.totalCollInSequence.sub(T.totalCollGasCompensation).sub(T.partialNewColl);
-        emit Liquidation(L.liquidatedDebt, L.liquidatedColl, T.totalCollGasCompensation, T.totalCLVGasCompensation);
+        emit Liquidation(L.liquidatedDebt, L.liquidatedColl, T.totalCollGasCompensation, T.totalLUSDGasCompensation);
 
         // Send gas compensation to caller
-        _sendGasCompensation(msg.sender, T.totalCLVGasCompensation, T.totalCollGasCompensation);
+        _sendGasCompensation(msg.sender, T.totalLUSDGasCompensation, T.totalCollGasCompensation);
     }
 
     /* 
@@ -627,7 +627,7 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     function _getTotalFromBatchLiquidate_RecoveryMode
     (
         uint _price,
-        uint _CLVInStabPool,
+        uint _LUSDInStabPool,
         address[] memory _troveArray)
         internal
         returns(LiquidationTotals memory T)
@@ -635,9 +635,9 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         LocalVariables_LiquidationSequence memory L;
         LiquidationValues memory V;
 
-        L.remainingCLVInStabPool = _CLVInStabPool;
+        L.remainingLUSDInStabPool = _LUSDInStabPool;
         L.backToNormalMode = false;
-        L.entireSystemDebt = activePool.getCLVDebt().add(defaultPool.getCLVDebt());
+        L.entireSystemDebt = activePool.getLUSDDebt().add(defaultPool.getLUSDDebt());
         L.entireSystemColl = activePool.getETH().add(defaultPool.getETH());
 
         L.i = 0;
@@ -648,14 +648,14 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
             if (L.backToNormalMode == false) {
 
                 // Skip this trove if ICR is greater than MCR and Stability Pool is empty
-                if (L.ICR >= MCR && L.remainingCLVInStabPool == 0) { continue; }
+                if (L.ICR >= MCR && L.remainingLUSDInStabPool == 0) { continue; }
 
                 uint TCR = LiquityMath._computeCR(L.entireSystemColl, L.entireSystemDebt, _price);
 
-                V = _liquidateRecoveryMode(L.user, L.ICR, L.remainingCLVInStabPool, TCR);
+                V = _liquidateRecoveryMode(L.user, L.ICR, L.remainingLUSDInStabPool, TCR);
 
                 // Update aggregate trackers
-                L.remainingCLVInStabPool = L.remainingCLVInStabPool.sub(V.debtToOffset);
+                L.remainingLUSDInStabPool = L.remainingLUSDInStabPool.sub(V.debtToOffset);
                 L.entireSystemDebt = L.entireSystemDebt.sub(V.debtToOffset);
                 L.entireSystemColl = L.entireSystemColl.sub(V.collToSendToSP);
 
@@ -669,8 +669,8 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
             }
 
             else if (L.backToNormalMode == true && L.ICR < MCR) {
-                V = _liquidateNormalMode(L.user, L.remainingCLVInStabPool);
-                L.remainingCLVInStabPool = L.remainingCLVInStabPool.sub(V.debtToOffset);
+                V = _liquidateNormalMode(L.user, L.remainingLUSDInStabPool);
+                L.remainingLUSDInStabPool = L.remainingLUSDInStabPool.sub(V.debtToOffset);
 
                 // Add liquidation values to their respective running totals
                 T = _addLiquidationValuesToTotals(T, V);
@@ -681,7 +681,7 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     function _getTotalsFromBatchLiquidate_NormalMode
     (
         uint _price,
-        uint _CLVInStabPool,
+        uint _LUSDInStabPool,
         address[] memory _troveArray
     )
         internal
@@ -690,15 +690,15 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         LocalVariables_LiquidationSequence memory L;
         LiquidationValues memory V;
 
-        L.remainingCLVInStabPool = _CLVInStabPool;
+        L.remainingLUSDInStabPool = _LUSDInStabPool;
 
         for (L.i = 0; L.i < _troveArray.length; L.i++) {
             L.user = _troveArray[L.i];
             L.ICR = getCurrentICR(L.user, _price);
 
             if (L.ICR < MCR) {
-                V = _liquidateNormalMode(L.user, L.remainingCLVInStabPool);
-                L.remainingCLVInStabPool = L.remainingCLVInStabPool.sub(V.debtToOffset);
+                V = _liquidateNormalMode(L.user, L.remainingLUSDInStabPool);
+                L.remainingLUSDInStabPool = L.remainingLUSDInStabPool.sub(V.debtToOffset);
 
                 // Add liquidation values to their respective running totals
                 T = _addLiquidationValuesToTotals(T, V);
@@ -713,9 +713,9 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
 
         // Tally all the values with their respective running totals
         T2.totalCollGasCompensation = T1.totalCollGasCompensation.add(V.collGasCompensation);
-        T2.totalCLVGasCompensation = T1.totalCLVGasCompensation.add(V.CLVGasCompensation);
-        T2.totalDebtInSequence = T1.totalDebtInSequence.add(V.entireCDPDebt);
-        T2.totalCollInSequence = T1.totalCollInSequence.add(V.entireCDPColl);
+        T2.totalLUSDGasCompensation = T1.totalLUSDGasCompensation.add(V.LUSDGasCompensation);
+        T2.totalDebtInSequence = T1.totalDebtInSequence.add(V.entireTroveDebt);
+        T2.totalCollInSequence = T1.totalCollInSequence.add(V.entireTroveColl);
         T2.totalDebtToOffset = T1.totalDebtToOffset.add(V.debtToOffset);
         T2.totalCollToSendToSP = T1.totalCollToSendToSP.add(V.collToSendToSP);
         T2.totalDebtToRedistribute = T1.totalDebtToRedistribute.add(V.debtToRedistribute);
@@ -745,29 +745,29 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     {
         if ( _borrower == address(0)) { return; }
 
-        CDPs[_borrower].debt = _newDebt;
-        CDPs[_borrower].coll = _newColl;
-        CDPs[_borrower].status = Status.active;
+        Troves[_borrower].debt = _newDebt;
+        Troves[_borrower].coll = _newColl;
+        Troves[_borrower].status = Status.active;
 
-        _updateCDPRewardSnapshots(_borrower);
+        _updateTroveRewardSnapshots(_borrower);
         _updateStakeAndTotalStakes(_borrower);
 
         uint ICR = getCurrentICR(_borrower, _price);
 
         /* 
-        * Insert to sorted list and add to CDPOwners array. The partially liquidated trove has the same
+        * Insert to sorted list and add to TroveOwners array. The partially liquidated trove has the same
         * ICR as it did before the liquidation, so insertion is O(1): in principle, its ICR does not change.
         * In practice, due to rounding error, its ICR can change slightly - so re-insert, with its previous neighbours
         * as hints.
         */
-        sortedCDPs.insert(_borrower, ICR, _price, _upperHint, _lowerHint);
-        _addCDPOwnerToArray(_borrower);
-        emit CDPUpdated(_borrower, _newDebt, _newColl, CDPs[_borrower].stake, CDPManagerOperation.partiallyLiquidateInRecoveryMode);
+        sortedTroves.insert(_borrower, ICR, _price, _upperHint, _lowerHint);
+        _addTroveOwnerToArray(_borrower);
+        emit TroveUpdated(_borrower, _newDebt, _newColl, Troves[_borrower].stake, TroveManagerOperation.partiallyLiquidateInRecoveryMode);
     }
 
-    function _sendGasCompensation(address _liquidator, uint _CLV, uint _ETH) internal {
-        if (_CLV > 0) {
-            clvToken.returnFromPool(GAS_POOL_ADDRESS, _liquidator, _CLV);
+    function _sendGasCompensation(address _liquidator, uint _LUSD, uint _ETH) internal {
+        if (_LUSD > 0) {
+            lusdToken.returnFromPool(GAS_POOL_ADDRESS, _liquidator, _LUSD);
         }
 
         if (_ETH > 0) {
@@ -775,40 +775,40 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         }
     }
 
-    // Move a CDP's pending debt and collateral rewards from distributions, from the Default Pool to the Active Pool
-    function _movePendingTroveRewardsToActivePool(uint _CLV, uint _ETH) internal {
-        defaultPool.decreaseCLVDebt(_CLV);
-        activePool.increaseCLVDebt(_CLV);
+    // Move a Trove's pending debt and collateral rewards from distributions, from the Default Pool to the Active Pool
+    function _movePendingTroveRewardsToActivePool(uint _LUSD, uint _ETH) internal {
+        defaultPool.decreaseLUSDDebt(_LUSD);
+        activePool.increaseLUSDDebt(_LUSD);
         defaultPool.sendETH(address(activePool), _ETH);
     }
 
     // --- Redemption functions ---
 
-    // Redeem as much collateral as possible from _borrower's CDP in exchange for CLV up to _maxCLVamount
-    function _redeemCollateralFromCDP(
+    // Redeem as much collateral as possible from _borrower's Trove in exchange for LUSD up to _maxLUSDamount
+    function _redeemCollateralFromTrove(
         address _borrower,
-        uint _maxCLVamount,
+        uint _maxLUSDamount,
         uint _price,
         address _partialRedemptionHint,
         uint _partialRedemptionHintICR
     )
         internal returns (SingleRedemptionValues memory V)
     {
-        // Determine the remaining amount (lot) to be redeemed, capped by the entire debt of the CDP minus the gas compensation
-        V.CLVLot = LiquityMath._min(_maxCLVamount, CDPs[_borrower].debt.sub(CLV_GAS_COMPENSATION));
+        // Determine the remaining amount (lot) to be redeemed, capped by the entire debt of the Trove minus the gas compensation
+        V.LUSDLot = LiquityMath._min(_maxLUSDamount, Troves[_borrower].debt.sub(LUSD_GAS_COMPENSATION));
 
         // Get the ETHLot of equivalent value in USD
-        V.ETHLot = V.CLVLot.mul(1e18).div(_price);
+        V.ETHLot = V.LUSDLot.mul(1e18).div(_price);
 
-        // Decrease the debt and collateral of the current CDP according to the CLV lot and corresponding ETH to send
-        uint newDebt = (CDPs[_borrower].debt).sub(V.CLVLot);
-        uint newColl = (CDPs[_borrower].coll).sub(V.ETHLot);
+        // Decrease the debt and collateral of the current Trove according to the LUSD lot and corresponding ETH to send
+        uint newDebt = (Troves[_borrower].debt).sub(V.LUSDLot);
+        uint newColl = (Troves[_borrower].coll).sub(V.ETHLot);
 
-        if (newDebt == CLV_GAS_COMPENSATION) {
-            // No debt left in the CDP (except for the gas compensation), therefore the trove gets closed
+        if (newDebt == LUSD_GAS_COMPENSATION) {
+            // No debt left in the Trove (except for the gas compensation), therefore the trove gets closed
             _removeStake(_borrower);
-            _closeCDP(_borrower);
-            _redeemCloseLoan(_borrower, CLV_GAS_COMPENSATION, newColl);
+            _closeTrove(_borrower);
+            _redeemCloseTrove(_borrower, LUSD_GAS_COMPENSATION, newColl);
 
         } else {
             uint newICR = LiquityMath._computeCR(newColl, newDebt, _price);
@@ -816,37 +816,37 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
             // Check if the provided hint is fresh. If not, we bail since trying to reinsert without a good hint will almost
             // certainly result in running out of gas.
             if (newICR != _partialRedemptionHintICR) {
-                V.CLVLot = 0;
+                V.LUSDLot = 0;
                 V.ETHLot = 0;
                 return V;
             }
 
-            sortedCDPs.reInsert(_borrower, newICR, _price, _partialRedemptionHint, _partialRedemptionHint);
+            sortedTroves.reInsert(_borrower, newICR, _price, _partialRedemptionHint, _partialRedemptionHint);
 
-            CDPs[_borrower].debt = newDebt;
-            CDPs[_borrower].coll = newColl;
+            Troves[_borrower].debt = newDebt;
+            Troves[_borrower].coll = newColl;
             _updateStakeAndTotalStakes(_borrower);
         }
-        emit CDPUpdated(
+        emit TroveUpdated(
             _borrower,
             newDebt, newColl,
-            CDPs[_borrower].stake,
-            CDPManagerOperation.redeemCollateral
+            Troves[_borrower].stake,
+            TroveManagerOperation.redeemCollateral
         );
         return V;
     }
 
     /* 
     * Called when a full redemption occurs, and closes the trove.
-    * The redeemer swaps (debt - 10) CLV for (debt - 10) worth of ETH, so the 10 CLV gas compensation left corresponds to the remaining debt.
-    * In order to close the trove, the 10 CLV gas compensation is burned, and 10 debt is removed from the active pool.
-    * The debt recorded on the trove's struct is zero'd elswhere, in _closeCDP.
+    * The redeemer swaps (debt - 10) LUSD for (debt - 10) worth of ETH, so the 10 LUSD gas compensation left corresponds to the remaining debt.
+    * In order to close the trove, the 10 LUSD gas compensation is burned, and 10 debt is removed from the active pool.
+    * The debt recorded on the trove's struct is zero'd elswhere, in _closeTrove.
     * Any surplus ETH left in the trove, is sent to the Coll surplus pool, and can be later claimed by the borrower.
     */ 
-    function _redeemCloseLoan(address _borrower, uint _CLV, uint _ETH) internal {
-        clvToken.burn(GAS_POOL_ADDRESS, _CLV);
-        // Update Active Pool CLV, and send ETH to account
-        activePool.decreaseCLVDebt(_CLV);
+    function _redeemCloseTrove(address _borrower, uint _LUSD, uint _ETH) internal {
+        lusdToken.burn(GAS_POOL_ADDRESS, _LUSD);
+        // Update Active Pool LUSD, and send ETH to account
+        activePool.decreaseLUSDDebt(_LUSD);
 
         // send ETH from Active Pool to CollSurplus Pool
         collSurplusPool.accountSurplus(_borrower, _ETH);
@@ -855,39 +855,39 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
 
     function _isValidFirstRedemptionHint(address _firstRedemptionHint, uint _price) internal view returns (bool) {
         if (_firstRedemptionHint == address(0) ||
-            !sortedCDPs.contains(_firstRedemptionHint) ||
+            !sortedTroves.contains(_firstRedemptionHint) ||
             getCurrentICR(_firstRedemptionHint, _price) < MCR
         ) {
             return false;
         }
 
-        address nextCDP = sortedCDPs.getNext(_firstRedemptionHint);
-        return nextCDP == address(0) || getCurrentICR(nextCDP, _price) < MCR;
+        address nextTrove = sortedTroves.getNext(_firstRedemptionHint);
+        return nextTrove == address(0) || getCurrentICR(nextTrove, _price) < MCR;
     }
 
-    /* Send _CLVamount CLV to the system and redeem the corresponding amount of collateral from as many CDPs as are needed to fill the redemption
-    * request.  Applies pending rewards to a CDP before reducing its debt and coll.
+    /* Send _LUSDamount LUSD to the system and redeem the corresponding amount of collateral from as many Troves as are needed to fill the redemption
+    * request.  Applies pending rewards to a Trove before reducing its debt and coll.
     *
     * Note that if _amount is very large, this function can run out of gas, specially if traversed troves are small. This can be easily avoided by 
     * splitting the total _amount in appropriate chunks and calling the function multiple times.
     * 
-    * Param `_maxIterations` can also be provided, so the loop through CDPs is capped (if it’s zero, it will be ignored).This makes it easier to 
+    * Param `_maxIterations` can also be provided, so the loop through Troves is capped (if it’s zero, it will be ignored).This makes it easier to 
     * avoid OOG for the frontend, as only knowing approximately the average cost of an iteration is enough, without needing to know the “topology” 
     * of the trove list. It also avoids the need to set the cap in stone in the contract, nor doing gas calculations, as both gas price and opcode 
     * costs can vary.
     * 
-    * All CDPs that are redeemed from -- with the likely exception of the last one -- will end up with no debt left, therefore they will be closed.
-    * If the last CDP does have some remaining debt, it has a finite ICR, and the reinsertion could be anywhere in the list, therefore it requires a hint. 
-    * A frontend should use getRedemptionHints() to calculate what the ICR of this CDP will be after redemption, and pass a hint for its position 
-    * in the sortedCDPs list along with the ICR value that the hint was found for.
+    * All Troves that are redeemed from -- with the likely exception of the last one -- will end up with no debt left, therefore they will be closed.
+    * If the last Trove does have some remaining debt, it has a finite ICR, and the reinsertion could be anywhere in the list, therefore it requires a hint. 
+    * A frontend should use getRedemptionHints() to calculate what the ICR of this Trove will be after redemption, and pass a hint for its position 
+    * in the sortedTroves list along with the ICR value that the hint was found for.
     * 
     * If another transaction modifies the list between calling getRedemptionHints() and passing the hints to redeemCollateral(), it
-    * is very likely that the last (partially) redeemed CDP would end up with a different ICR than what the hint is for. In this case the
-    * redemption will stop after the last completely redeemed CDP and the sender will keep the remaining CLV amount, which they can attempt
+    * is very likely that the last (partially) redeemed Trove would end up with a different ICR than what the hint is for. In this case the
+    * redemption will stop after the last completely redeemed Trove and the sender will keep the remaining LUSD amount, which they can attempt
     * to redeem later.
     */
     function redeemCollateral(
-        uint _CLVamount,
+        uint _LUSDamount,
         address _firstRedemptionHint,
         address _partialRedemptionHint,
         uint _partialRedemptionHintICR,
@@ -896,54 +896,54 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         external
         override
     {
-        uint activeDebt = activePool.getCLVDebt();
-        uint defaultedDebt = defaultPool.getCLVDebt();
+        uint activeDebt = activePool.getLUSDDebt();
+        uint defaultedDebt = defaultPool.getLUSDDebt();
 
         RedemptionTotals memory T;
 
-        _requireAmountGreaterThanZero(_CLVamount);
-        _requireCLVBalanceCoversRedemption(msg.sender, _CLVamount);
+        _requireAmountGreaterThanZero(_LUSDamount);
+        _requireLUSDBalanceCoversRedemption(msg.sender, _LUSDamount);
 
         // Confirm redeemer's balance is less than total systemic debt
-        assert(clvToken.balanceOf(msg.sender) <= (activeDebt.add(defaultedDebt)));
+        assert(lusdToken.balanceOf(msg.sender) <= (activeDebt.add(defaultedDebt)));
 
-        uint remainingCLV = _CLVamount;
+        uint remainingLUSD = _LUSDamount;
         uint price = priceFeed.getPrice();
         address currentBorrower;
 
         if (_isValidFirstRedemptionHint(_firstRedemptionHint, price)) {
             currentBorrower = _firstRedemptionHint;
         } else {
-            currentBorrower = sortedCDPs.getLast();
+            currentBorrower = sortedTroves.getLast();
             // Find the first trove with ICR >= MCR
             while (currentBorrower != address(0) && getCurrentICR(currentBorrower, price) < MCR) {
-                currentBorrower = sortedCDPs.getPrev(currentBorrower);
+                currentBorrower = sortedTroves.getPrev(currentBorrower);
             }
         }
 
-        // Loop through the CDPs starting from the one with lowest collateral ratio until _amount of CLV is exchanged for collateral
+        // Loop through the Troves starting from the one with lowest collateral ratio until _amount of LUSD is exchanged for collateral
         if (_maxIterations == 0) { _maxIterations = uint(-1); }
-        while (currentBorrower != address(0) && remainingCLV > 0 && _maxIterations > 0) {
+        while (currentBorrower != address(0) && remainingLUSD > 0 && _maxIterations > 0) {
             _maxIterations--;
-            // Save the address of the CDP preceding the current one, before potentially modifying the list
-            address nextUserToCheck = sortedCDPs.getPrev(currentBorrower);
+            // Save the address of the Trove preceding the current one, before potentially modifying the list
+            address nextUserToCheck = sortedTroves.getPrev(currentBorrower);
 
             _applyPendingRewards(currentBorrower);
 
-            SingleRedemptionValues memory V = _redeemCollateralFromCDP(
+            SingleRedemptionValues memory V = _redeemCollateralFromTrove(
                 currentBorrower,
-                remainingCLV,
+                remainingLUSD,
                 price,
                 _partialRedemptionHint,
                 _partialRedemptionHintICR
             );
 
-            if (V.CLVLot == 0) break; // Partial redemption hint got out-of-date, therefore we could not redeem from the last CDP
+            if (V.LUSDLot == 0) break; // Partial redemption hint got out-of-date, therefore we could not redeem from the last Trove
 
-            T.totalCLVToRedeem  = T.totalCLVToRedeem.add(V.CLVLot);
+            T.totalLUSDToRedeem  = T.totalLUSDToRedeem.add(V.LUSDLot);
             T.totalETHDrawn = T.totalETHDrawn.add(V.ETHLot);
 
-            remainingCLV = remainingCLV.sub(V.CLVLot);
+            remainingLUSD = remainingLUSD.sub(V.LUSDLot);
             currentBorrower = nextUserToCheck;
         }
 
@@ -957,17 +957,17 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
 
         T.ETHToSendToRedeemer = T.totalETHDrawn.sub(T.ETHFee);
 
-        // Burn the total CLV that is cancelled with debt, and send the redeemed ETH to msg.sender
-        _activePoolRedeemCollateral(msg.sender, T.totalCLVToRedeem, T.ETHToSendToRedeemer);
+        // Burn the total LUSD that is cancelled with debt, and send the redeemed ETH to msg.sender
+        _activePoolRedeemCollateral(msg.sender, T.totalLUSDToRedeem, T.ETHToSendToRedeemer);
 
-        emit Redemption(_CLVamount, T.totalCLVToRedeem, T.totalETHDrawn, T.ETHFee);
+        emit Redemption(_LUSDamount, T.totalLUSDToRedeem, T.totalETHDrawn, T.ETHFee);
     }
 
-    // Burn the received CLV, transfer the redeemed ETH to _redeemer and updates the Active Pool
-    function _activePoolRedeemCollateral(address _redeemer, uint _CLV, uint _ETH) internal {
-        // Update Active Pool CLV, and send ETH to account
-        clvToken.burn(_redeemer, _CLV);
-        activePool.decreaseCLVDebt(_CLV);
+    // Burn the received LUSD, transfer the redeemed ETH to _redeemer and updates the Active Pool
+    function _activePoolRedeemCollateral(address _redeemer, uint _LUSD, uint _ETH) internal {
+        // Update Active Pool LUSD, and send ETH to account
+        lusdToken.burn(_redeemer, _LUSD);
+        activePool.decreaseLUSDDebt(_LUSD);
 
         activePool.sendETH(_redeemer, _ETH);
     }
@@ -975,15 +975,15 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     // --- Helper functions ---
 
 
-    // Return the current collateral ratio (ICR) of a given CDP. Takes a trove's pending coll and debt rewards from redistributions into account.
+    // Return the current collateral ratio (ICR) of a given Trove. Takes a trove's pending coll and debt rewards from redistributions into account.
     function getCurrentICR(address _borrower, uint _price) public view override returns (uint) {
         uint pendingETHReward = getPendingETHReward(_borrower);
-        uint pendingCLVDebtReward = getPendingCLVDebtReward(_borrower);
+        uint pendingLUSDDebtReward = getPendingLUSDDebtReward(_borrower);
 
-        uint currentETH = CDPs[_borrower].coll.add(pendingETHReward);
-        uint currentCLVDebt = CDPs[_borrower].debt.add(pendingCLVDebtReward);
+        uint currentETH = Troves[_borrower].coll.add(pendingETHReward);
+        uint currentLUSDDebt = Troves[_borrower].debt.add(pendingLUSDDebtReward);
 
-        uint ICR = LiquityMath._computeCR(currentETH, currentCLVDebt, _price);
+        uint ICR = LiquityMath._computeCR(currentETH, currentLUSDDebt, _price);
         return ICR;
     }
 
@@ -992,43 +992,43 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         return _applyPendingRewards(_borrower);
     }
 
-    // Add the borrowers's coll and debt rewards earned from redistributions, to their CDP
+    // Add the borrowers's coll and debt rewards earned from redistributions, to their Trove
     function _applyPendingRewards(address _borrower) internal {
         if (hasPendingRewards(_borrower)) {
-            _requireCDPisActive(_borrower);
+            _requireTroveisActive(_borrower);
 
             // Compute pending rewards
             uint pendingETHReward = getPendingETHReward(_borrower);
-            uint pendingCLVDebtReward = getPendingCLVDebtReward(_borrower);
+            uint pendingLUSDDebtReward = getPendingLUSDDebtReward(_borrower);
 
             // Apply pending rewards to trove's state
-            CDPs[_borrower].coll = CDPs[_borrower].coll.add(pendingETHReward);
-            CDPs[_borrower].debt = CDPs[_borrower].debt.add(pendingCLVDebtReward);
+            Troves[_borrower].coll = Troves[_borrower].coll.add(pendingETHReward);
+            Troves[_borrower].debt = Troves[_borrower].debt.add(pendingLUSDDebtReward);
 
-            _updateCDPRewardSnapshots(_borrower);
+            _updateTroveRewardSnapshots(_borrower);
 
             // Transfer from DefaultPool to ActivePool
-            _movePendingTroveRewardsToActivePool(pendingCLVDebtReward, pendingETHReward);
+            _movePendingTroveRewardsToActivePool(pendingLUSDDebtReward, pendingETHReward);
 
-            emit CDPUpdated(
+            emit TroveUpdated(
                 _borrower, 
-                CDPs[_borrower].debt, 
-                CDPs[_borrower].coll, 
-                CDPs[_borrower].stake, 
-                CDPManagerOperation.applyPendingRewards
+                Troves[_borrower].debt, 
+                Troves[_borrower].coll, 
+                Troves[_borrower].stake, 
+                TroveManagerOperation.applyPendingRewards
             );
         }
     }
 
-    // Update borrower's snapshots of L_ETH and L_CLVDebt to reflect the current values
-    function updateCDPRewardSnapshots(address _borrower) external override {
+    // Update borrower's snapshots of L_ETH and L_LUSDDebt to reflect the current values
+    function updateTroveRewardSnapshots(address _borrower) external override {
         _requireCallerIsBorrowerOperations();
-       return _updateCDPRewardSnapshots(_borrower);
+       return _updateTroveRewardSnapshots(_borrower);
     }
 
-    function _updateCDPRewardSnapshots(address _borrower) internal {
+    function _updateTroveRewardSnapshots(address _borrower) internal {
         rewardSnapshots[_borrower].ETH = L_ETH;
-        rewardSnapshots[_borrower].CLVDebt = L_CLVDebt;
+        rewardSnapshots[_borrower].LUSDDebt = L_LUSDDebt;
     }
 
     // Get the borrower's pending accumulated ETH reward, earned by their stake
@@ -1038,52 +1038,52 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
 
         if ( rewardPerUnitStaked == 0 ) { return 0; }
 
-        uint stake = CDPs[_borrower].stake;
+        uint stake = Troves[_borrower].stake;
 
         uint pendingETHReward = stake.mul(rewardPerUnitStaked).div(1e18);
 
         return pendingETHReward;
     }
 
-     // Get the borrower's pending accumulated CLV reward, earned by their stake
-    function getPendingCLVDebtReward(address _borrower) public view override returns (uint) {
-        uint snapshotCLVDebt = rewardSnapshots[_borrower].CLVDebt;
-        uint rewardPerUnitStaked = L_CLVDebt.sub(snapshotCLVDebt);
+     // Get the borrower's pending accumulated LUSD reward, earned by their stake
+    function getPendingLUSDDebtReward(address _borrower) public view override returns (uint) {
+        uint snapshotLUSDDebt = rewardSnapshots[_borrower].LUSDDebt;
+        uint rewardPerUnitStaked = L_LUSDDebt.sub(snapshotLUSDDebt);
 
         if ( rewardPerUnitStaked == 0 ) { return 0; }
 
-        uint stake =  CDPs[_borrower].stake;
+        uint stake =  Troves[_borrower].stake;
 
-        uint pendingCLVDebtReward = stake.mul(rewardPerUnitStaked).div(1e18);
+        uint pendingLUSDDebtReward = stake.mul(rewardPerUnitStaked).div(1e18);
 
-        return pendingCLVDebtReward;
+        return pendingLUSDDebtReward;
     }
 
     function hasPendingRewards(address _borrower) public view override returns (bool) {
         /* 
-        * A CDP has pending rewards if its snapshot is less than the current rewards per-unit-staked sum:
+        * A Trove has pending rewards if its snapshot is less than the current rewards per-unit-staked sum:
         * this indicates that rewards have occured since the snapshot was made, and the user therefore has
         * pending rewards 
         */
         return (rewardSnapshots[_borrower].ETH < L_ETH);
     }
 
-    // Return the CDPs entire debt and coll, including pending rewards from redistributions.
+    // Return the Troves entire debt and coll, including pending rewards from redistributions.
     function getEntireDebtAndColl(
         address _borrower
     )
         public
         view
         override
-        returns (uint debt, uint coll, uint pendingCLVDebtReward, uint pendingETHReward)
+        returns (uint debt, uint coll, uint pendingLUSDDebtReward, uint pendingETHReward)
     {
-        debt = CDPs[_borrower].debt;
-        coll = CDPs[_borrower].coll;
+        debt = Troves[_borrower].debt;
+        coll = Troves[_borrower].coll;
 
-        pendingCLVDebtReward = getPendingCLVDebtReward(_borrower);
+        pendingLUSDDebtReward = getPendingLUSDDebtReward(_borrower);
         pendingETHReward = getPendingETHReward(_borrower);
 
-        debt = debt.add(pendingCLVDebtReward);
+        debt = debt.add(pendingLUSDDebtReward);
         coll = coll.add(pendingETHReward);
     }
 
@@ -1094,9 +1094,9 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
 
     // Remove borrower's stake from the totalStakes sum, and set their stake to 0
     function _removeStake(address _borrower) internal {
-        uint stake = CDPs[_borrower].stake;
+        uint stake = Troves[_borrower].stake;
         totalStakes = totalStakes.sub(stake);
-        CDPs[_borrower].stake = 0;
+        Troves[_borrower].stake = 0;
     }
 
     function updateStakeAndTotalStakes(address _borrower) external override returns (uint) {
@@ -1106,9 +1106,9 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
 
     // Update borrower's stake based on their latest collateral value
     function _updateStakeAndTotalStakes(address _borrower) internal returns (uint) {
-        uint newStake = _computeNewStake(CDPs[_borrower].coll);
-        uint oldStake = CDPs[_borrower].stake;
-        CDPs[_borrower].stake = newStake;
+        uint newStake = _computeNewStake(Troves[_borrower].coll);
+        uint oldStake = Troves[_borrower].stake;
+        Troves[_borrower].stake = newStake;
         totalStakes = totalStakes.sub(oldStake).add(newStake);
 
         return newStake;
@@ -1139,45 +1139,45 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
             /* 
             * Add distributed coll and debt rewards-per-unit-staked to the running totals.
             * Division uses a "feedback" error correction, to keep the cumulative error in
-            * the  L_ETH and L_CLVDebt state variables low. 
+            * the  L_ETH and L_LUSDDebt state variables low. 
             */
             uint ETHNumerator = _coll.mul(1e18).add(lastETHError_Redistribution);
-            uint CLVDebtNumerator = _debt.mul(1e18).add(lastCLVDebtError_Redistribution);
+            uint LUSDDebtNumerator = _debt.mul(1e18).add(lastLUSDDebtError_Redistribution);
 
             uint ETHRewardPerUnitStaked = ETHNumerator.div(totalStakes);
-            uint CLVDebtRewardPerUnitStaked = CLVDebtNumerator.div(totalStakes);
+            uint LUSDDebtRewardPerUnitStaked = LUSDDebtNumerator.div(totalStakes);
 
             lastETHError_Redistribution = ETHNumerator.sub(ETHRewardPerUnitStaked.mul(totalStakes));
-            lastCLVDebtError_Redistribution = CLVDebtNumerator.sub(CLVDebtRewardPerUnitStaked.mul(totalStakes));
+            lastLUSDDebtError_Redistribution = LUSDDebtNumerator.sub(LUSDDebtRewardPerUnitStaked.mul(totalStakes));
 
             L_ETH = L_ETH.add(ETHRewardPerUnitStaked);
-            L_CLVDebt = L_CLVDebt.add(CLVDebtRewardPerUnitStaked);
+            L_LUSDDebt = L_LUSDDebt.add(LUSDDebtRewardPerUnitStaked);
         }
 
         // Transfer coll and debt from ActivePool to DefaultPool
-        activePool.decreaseCLVDebt(_debt);
-        defaultPool.increaseCLVDebt(_debt);
+        activePool.decreaseLUSDDebt(_debt);
+        defaultPool.increaseLUSDDebt(_debt);
         activePool.sendETH(address(defaultPool), _coll);
     }
 
-    function closeCDP(address _borrower) external override {
+    function closeTrove(address _borrower) external override {
         _requireCallerIsBorrowerOperations();
-        return _closeCDP(_borrower);
+        return _closeTrove(_borrower);
     }
 
-    function _closeCDP(address _borrower) internal {
-        uint CDPOwnersArrayLength = CDPOwners.length;
-        _requireMoreThanOneTroveInSystem(CDPOwnersArrayLength);
+    function _closeTrove(address _borrower) internal {
+        uint TroveOwnersArrayLength = TroveOwners.length;
+        _requireMoreThanOneTroveInSystem(TroveOwnersArrayLength);
 
-        CDPs[_borrower].status = Status.closed;
-        CDPs[_borrower].coll = 0;
-        CDPs[_borrower].debt = 0;
+        Troves[_borrower].status = Status.closed;
+        Troves[_borrower].coll = 0;
+        Troves[_borrower].debt = 0;
 
         rewardSnapshots[_borrower].ETH = 0;
-        rewardSnapshots[_borrower].CLVDebt = 0;
+        rewardSnapshots[_borrower].LUSDDebt = 0;
 
-        _removeCDPOwner(_borrower, CDPOwnersArrayLength);
-        sortedCDPs.remove(_borrower);
+        _removeTroveOwner(_borrower, TroveOwnersArrayLength);
+        sortedTroves.remove(_borrower);
     }
 
     /* 
@@ -1204,43 +1204,43 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
         totalCollateralSnapshot = activeColl.sub(_collRemainder).add(liquidatedColl);
     }
 
-    // Push the owner's address to the CDP owners list, and record the corresponding array index on the CDP struct
-    function addCDPOwnerToArray(address _borrower) external override returns (uint index) {
+    // Push the owner's address to the Trove owners list, and record the corresponding array index on the Trove struct
+    function addTroveOwnerToArray(address _borrower) external override returns (uint index) {
         _requireCallerIsBorrowerOperations();
-        return _addCDPOwnerToArray(_borrower);
+        return _addTroveOwnerToArray(_borrower);
     }
 
-    function _addCDPOwnerToArray(address _borrower) internal returns (uint128 index) {
-        require(CDPOwners.length < 2**128 - 1, "CDPManager: CDPOwners array has maximum size of 2^128 - 1");
+    function _addTroveOwnerToArray(address _borrower) internal returns (uint128 index) {
+        require(TroveOwners.length < 2**128 - 1, "TroveManager: TroveOwners array has maximum size of 2^128 - 1");
 
-        // Push the CDPowner to the array
-        CDPOwners.push(_borrower);
+        // Push the Troveowner to the array
+        TroveOwners.push(_borrower);
 
-        // Record the index of the new CDPowner on their CDP struct
-        index = uint128(CDPOwners.length.sub(1));
-        CDPs[_borrower].arrayIndex = index;
+        // Record the index of the new Troveowner on their Trove struct
+        index = uint128(TroveOwners.length.sub(1));
+        Troves[_borrower].arrayIndex = index;
 
         return index;
     }
 
     /* 
-    * Remove a CDP owner from the CDPOwners array, not preserving array order. Removing owner 'B' does the following:
-    * [A B C D E] => [A E C D], and updates E's CDP struct to point to its new array index. 
+    * Remove a Trove owner from the TroveOwners array, not preserving array order. Removing owner 'B' does the following:
+    * [A B C D E] => [A E C D], and updates E's Trove struct to point to its new array index. 
     */
-    function _removeCDPOwner(address _borrower, uint CDPOwnersArrayLength) internal {
-        require(CDPs[_borrower].status == Status.closed, "CDPManager: CDP is still active");
+    function _removeTroveOwner(address _borrower, uint TroveOwnersArrayLength) internal {
+        require(Troves[_borrower].status == Status.closed, "TroveManager: Trove is still active");
 
-        uint128 index = CDPs[_borrower].arrayIndex;
-        uint length = CDPOwnersArrayLength;
+        uint128 index = Troves[_borrower].arrayIndex;
+        uint length = TroveOwnersArrayLength;
         uint idxLast = length.sub(1);
 
         assert(index <= idxLast);
 
-        address addressToMove = CDPOwners[idxLast];
+        address addressToMove = TroveOwners[idxLast];
 
-        CDPOwners[index] = addressToMove;
-        CDPs[addressToMove].arrayIndex = index;
-        CDPOwners.pop();
+        TroveOwners[index] = addressToMove;
+        Troves[addressToMove].arrayIndex = index;
+        TroveOwners.pop();
     }
 
     // --- Recovery Mode and TCR functions ---
@@ -1291,8 +1291,8 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     }
 
     function getEntireSystemDebt() public view override returns (uint entireSystemDebt) {
-        uint activeDebt = activePool.getCLVDebt();
-        uint closedDebt = defaultPool.getCLVDebt();
+        uint activeDebt = activePool.getLUSDDebt();
+        uint closedDebt = defaultPool.getLUSDDebt();
 
         return activeDebt.add(closedDebt);
     }
@@ -1308,15 +1308,15 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     function _updateBaseRateFromRedemption(uint _ETHDrawn,  uint _price) internal returns (uint) {
         uint decayedBaseRate = _calcDecayedBaseRate();
 
-        uint activeDebt = activePool.getCLVDebt();
-        uint closedDebt = defaultPool.getCLVDebt();
-        uint totalCLVSupply = activeDebt.add(closedDebt);
+        uint activeDebt = activePool.getLUSDDebt();
+        uint closedDebt = defaultPool.getLUSDDebt();
+        uint totalLUSDSupply = activeDebt.add(closedDebt);
 
-        /* Convert the drawn ETH back to CLV at face value rate (1 CLV:1 USD), in order to get
+        /* Convert the drawn ETH back to LUSD at face value rate (1 LUSD:1 USD), in order to get
         * the fraction of total supply that was redeemed at face value. */
-        uint redeemedCLVFraction = _ETHDrawn.mul(_price).div(totalCLVSupply);
+        uint redeemedLUSDFraction = _ETHDrawn.mul(_price).div(totalLUSDSupply);
 
-        uint newBaseRate = decayedBaseRate.add(redeemedCLVFraction.div(BETA));
+        uint newBaseRate = decayedBaseRate.add(redeemedLUSDFraction.div(BETA));
 
         // Update the baseRate state variable
         baseRate = newBaseRate < 1e18 ? newBaseRate : 1e18;  // cap baseRate at a maximum of 100%
@@ -1333,8 +1333,8 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
 
     // --- Borrowing fee functions ---
 
-    function getBorrowingFee(uint _CLVDebt) external view override returns (uint) {
-        return _CLVDebt.mul(baseRate).div(1e18);
+    function getBorrowingFee(uint _LUSDDebt) external view override returns (uint) {
+        return _LUSDDebt.mul(baseRate).div(1e18);
     }
 
     // Updates the baseRate state variable based on time elapsed since the last redemption or LUSD borrowing operation.
@@ -1372,75 +1372,75 @@ contract CDPManager is LiquityBase, Ownable, ICDPManager {
     // --- 'require' wrapper functions ---
 
     function _requireCallerIsBorrowerOperations() internal view {
-        require(msg.sender == borrowerOperationsAddress, "CDPManager: Caller is not the BorrowerOperations contract");
+        require(msg.sender == borrowerOperationsAddress, "TroveManager: Caller is not the BorrowerOperations contract");
     }
 
-    function _requireCDPisActive(address _borrower) internal view {
-        require(CDPs[_borrower].status == Status.active, "CDPManager: Trove does not exist or is closed");
+    function _requireTroveisActive(address _borrower) internal view {
+        require(Troves[_borrower].status == Status.active, "TroveManager: Trove does not exist or is closed");
     }
 
-    function _requireCLVBalanceCoversRedemption(address _redeemer, uint _amount) internal view {
-        require(clvToken.balanceOf(_redeemer) >= _amount, "CDPManager: Requested redemption amount must be <= user's CLV token balance");
+    function _requireLUSDBalanceCoversRedemption(address _redeemer, uint _amount) internal view {
+        require(lusdToken.balanceOf(_redeemer) >= _amount, "TroveManager: Requested redemption amount must be <= user's LUSD token balance");
     }
 
-    function _requireMoreThanOneTroveInSystem(uint CDPOwnersArrayLength) internal view {
-        require (CDPOwnersArrayLength > 1 && sortedCDPs.getSize() > 1, "CDPManager: Only one trove in the system");
+    function _requireMoreThanOneTroveInSystem(uint TroveOwnersArrayLength) internal view {
+        require (TroveOwnersArrayLength > 1 && sortedTroves.getSize() > 1, "TroveManager: Only one trove in the system");
     }
 
     function _requireAmountGreaterThanZero(uint _amount) internal pure {
-        require(_amount > 0, "CDPManager: Amount must be greater than zero");
+        require(_amount > 0, "TroveManager: Amount must be greater than zero");
     }
 
     // --- Trove property getters ---
 
-    function getCDPStatus(address _borrower) external view override returns (uint) {
-        return uint(CDPs[_borrower].status);
+    function getTroveStatus(address _borrower) external view override returns (uint) {
+        return uint(Troves[_borrower].status);
     }
 
-    function getCDPStake(address _borrower) external view override returns (uint) {
-        return CDPs[_borrower].stake;
+    function getTroveStake(address _borrower) external view override returns (uint) {
+        return Troves[_borrower].stake;
     }
 
-    function getCDPDebt(address _borrower) external view override returns (uint) {
-        return CDPs[_borrower].debt;
+    function getTroveDebt(address _borrower) external view override returns (uint) {
+        return Troves[_borrower].debt;
     }
 
-    function getCDPColl(address _borrower) external view override returns (uint) {
-        return CDPs[_borrower].coll;
+    function getTroveColl(address _borrower) external view override returns (uint) {
+        return Troves[_borrower].coll;
     }
 
     // --- Trove property setters, called by BorrowerOperations ---
 
-    function setCDPStatus(address _borrower, uint _num) external override {
+    function setTroveStatus(address _borrower, uint _num) external override {
         _requireCallerIsBorrowerOperations();
-        CDPs[_borrower].status = Status(_num);
+        Troves[_borrower].status = Status(_num);
     }
 
-    function increaseCDPColl(address _borrower, uint _collIncrease) external override returns (uint) {
+    function increaseTroveColl(address _borrower, uint _collIncrease) external override returns (uint) {
         _requireCallerIsBorrowerOperations();
-        uint newColl = CDPs[_borrower].coll.add(_collIncrease);
-        CDPs[_borrower].coll = newColl;
+        uint newColl = Troves[_borrower].coll.add(_collIncrease);
+        Troves[_borrower].coll = newColl;
         return newColl;
     }
 
-    function decreaseCDPColl(address _borrower, uint _collDecrease) external override returns (uint) {
+    function decreaseTroveColl(address _borrower, uint _collDecrease) external override returns (uint) {
         _requireCallerIsBorrowerOperations();
-        uint newColl = CDPs[_borrower].coll.sub(_collDecrease);
-        CDPs[_borrower].coll = newColl;
+        uint newColl = Troves[_borrower].coll.sub(_collDecrease);
+        Troves[_borrower].coll = newColl;
         return newColl;
     }
 
-    function increaseCDPDebt(address _borrower, uint _debtIncrease) external override returns (uint) {
+    function increaseTroveDebt(address _borrower, uint _debtIncrease) external override returns (uint) {
         _requireCallerIsBorrowerOperations();
-        uint newDebt = CDPs[_borrower].debt.add(_debtIncrease);
-        CDPs[_borrower].debt = newDebt;
+        uint newDebt = Troves[_borrower].debt.add(_debtIncrease);
+        Troves[_borrower].debt = newDebt;
         return newDebt;
     }
 
-    function decreaseCDPDebt(address _borrower, uint _debtDecrease) external override returns (uint) {
+    function decreaseTroveDebt(address _borrower, uint _debtDecrease) external override returns (uint) {
         _requireCallerIsBorrowerOperations();
-        uint newDebt = CDPs[_borrower].debt.sub(_debtDecrease);
-        CDPs[_borrower].debt = newDebt;
+        uint newDebt = Troves[_borrower].debt.sub(_debtDecrease);
+        Troves[_borrower].debt = newDebt;
         return newDebt;
     }
 }
