@@ -14747,7 +14747,7 @@
                 "type": "uint256"
               }
             ],
-            "name": "clvBurn",
+            "name": "lusdBurn",
             "outputs": [],
             "payable": false,
             "stateMutability": "nonpayable",
@@ -14767,7 +14767,7 @@
                 "type": "uint256"
               }
             ],
-            "name": "clvMint",
+            "name": "lusdMint",
             "outputs": [],
             "payable": false,
             "stateMutability": "nonpayable",
@@ -14792,7 +14792,7 @@
                 "type": "uint256"
               }
             ],
-            "name": "clvReturnFromPool",
+            "name": "lusdReturnFromPool",
             "outputs": [],
             "payable": false,
             "stateMutability": "nonpayable",
@@ -14817,7 +14817,7 @@
                 "type": "uint256"
               }
             ],
-            "name": "clvSendToPool",
+            "name": "lusdSendToPool",
             "outputs": [],
             "payable": false,
             "stateMutability": "nonpayable",
@@ -15528,10 +15528,10 @@
             "borrowerOperationsAddress()": "b7f8cf9b",
             "troveManager()": "bb038e15",
             "troveManagerAddress()": "02f6567f",
-            "clvBurn(address,uint256)": "26edd4db",
-            "clvMint(address,uint256)": "e2337422",
-            "clvReturnFromPool(address,address,uint256)": "960f9704",
-            "clvSendToPool(address,address,uint256)": "595f2685",
+            "lusdBurn(address,uint256)": "26edd4db",
+            "lusdMint(address,uint256)": "e2337422",
+            "lusdReturnFromPool(address,address,uint256)": "960f9704",
+            "lusdSendToPool(address,address,uint256)": "595f2685",
             "currentEpoch()": "76671808",
             "currentScale()": "a4e59ac8",
             "defaultPool()": "3cc74225",
@@ -314838,7 +314838,7 @@
                 "implemented": true,
                 "kind": "function",
                 "modifiers": [],
-                "name": "clvMint",
+                "name": "lusdMint",
                 "nodeType": "FunctionDefinition",
                 "parameters": {
                   "id": 22565,
@@ -315012,7 +315012,7 @@
                 "implemented": true,
                 "kind": "function",
                 "modifiers": [],
-                "name": "clvBurn",
+                "name": "lusdBurn",
                 "nodeType": "FunctionDefinition",
                 "parameters": {
                   "id": 22580,
@@ -315203,7 +315203,7 @@
                 "implemented": true,
                 "kind": "function",
                 "modifiers": [],
-                "name": "clvSendToPool",
+                "name": "lusdSendToPool",
                 "nodeType": "FunctionDefinition",
                 "parameters": {
                   "id": 22597,
@@ -315421,7 +315421,7 @@
                 "implemented": true,
                 "kind": "function",
                 "modifiers": [],
-                "name": "clvReturnFromPool",
+                "name": "lusdReturnFromPool",
                 "nodeType": "FunctionDefinition",
                 "parameters": {
                   "id": 22615,
