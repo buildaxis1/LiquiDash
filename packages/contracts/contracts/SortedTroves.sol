@@ -2,8 +2,8 @@
 
 pragma solidity 0.6.11;
 
-import "./Interfaces/ISortedCDPs.sol";
-import "./Interfaces/ICDPManager.sol";
+import "./Interfaces/ISortedTroves.sol";
+import "./Interfaces/ITroveManager.sol";
 import "./Interfaces/IBorrowerOperations.sol";
 import "./Dependencies/SafeMath.sol";
 import "./Dependencies/Ownable.sol";
@@ -12,20 +12,20 @@ import "./Dependencies/console.sol";
 /* 
 * A sorted doubly linked list with nodes sorted in descending order.
 * 
-* Nodes map to active CDPs in the system - the ID property is the address of a CDP owner. 
+* Nodes map to active Troves in the system - the ID property is the address of a Trove owner. 
 * Nodes are ordered according to their current individual collateral ratio (ICR).
 * 
 * The list optionally accepts insert position hints.
 * 
-* ICRs are computed dynamically at runtime, and not stored on the Node. This is because ICRs of active CDPs 
+* ICRs are computed dynamically at runtime, and not stored on the Node. This is because ICRs of active Troves 
 * change dynamically as liquidation events occur.
 * 
-* The list relies on the fact that liquidation events preserve ordering: a liquidation decreases the ICRs of all active CDPs, 
+* The list relies on the fact that liquidation events preserve ordering: a liquidation decreases the ICRs of all active Troves, 
 * but maintains their order. A node inserted based on current ICR will maintain the correct position, 
 * relative to it's peers, as rewards accumulate, as long as it's raw collateral and debt have not changed.
 * Thus, Nodes remain sorted by current ICR.
 * 
-* Nodes need only be re-inserted upon a CDP operation - when the owner adds or removes collateral or debt 
+* Nodes need only be re-inserted upon a Trove operation - when the owner adds or removes collateral or debt 
 * to their position.
 *
 * The list is a modification of the following audited SortedDoublyLinkedList:
@@ -41,16 +41,16 @@ import "./Dependencies/console.sol";
 *
 * - Public functions with parameters have been made internal to save gas, and given an external wrapper function for external access
 */
-contract SortedCDPs is Ownable, ISortedCDPs {
+contract SortedTroves is Ownable, ISortedTroves {
     using SafeMath for uint256;
 
-    event CDPManagerAddressChanged(address _newCDPlManagerAddress);
+    event TroveManagerAddressChanged(address _newTrovelManagerAddress);
     event BorrowerOperationsAddressChanged(address _borrowerOperationsAddress);
 
     address public borrowerOperationsAddress;
 
-    ICDPManager public cdpManager;
-    address public CDPManagerAddress;
+    ITroveManager public troveManager;
+    address public TroveManagerAddress;
 
     // Information for a node in the list
     struct Node {
@@ -72,16 +72,16 @@ contract SortedCDPs is Ownable, ISortedCDPs {
 
     // --- Dependency setters --- 
 
-    function setParams(uint256 _size, address _CDPManagerAddress, address _borrowerOperationsAddress) external override onlyOwner {
-        require(_size > 0, "SortedCDPs: Size can’t be zero");
+    function setParams(uint256 _size, address _TroveManagerAddress, address _borrowerOperationsAddress) external override onlyOwner {
+        require(_size > 0, "SortedTroves: Size can’t be zero");
 
         data.maxSize = _size;
 
-        CDPManagerAddress = _CDPManagerAddress;
-        cdpManager = ICDPManager(_CDPManagerAddress);
+        TroveManagerAddress = _TroveManagerAddress;
+        troveManager = ITroveManager(_TroveManagerAddress);
         borrowerOperationsAddress = _borrowerOperationsAddress;
 
-        emit CDPManagerAddressChanged(_CDPManagerAddress);
+        emit TroveManagerAddressChanged(_TroveManagerAddress);
         emit BorrowerOperationsAddressChanged(_borrowerOperationsAddress);
 
         _renounceOwnership();
@@ -96,7 +96,7 @@ contract SortedCDPs is Ownable, ISortedCDPs {
      */
 
     function insert (address _id, uint256 _ICR, uint _price, address _prevId, address _nextId) external override {
-        _requireCallerIsBOorCDPM();
+        _requireCallerIsBOorTroveM();
         _insert (_id, _ICR, _price, _prevId, _nextId);
     }
     
@@ -147,7 +147,7 @@ contract SortedCDPs is Ownable, ISortedCDPs {
     }
 
     function remove(address _id) external override {
-        _requireCallerIsCDPManager();
+        _requireCallerIsTroveManager();
         _remove(_id);
     }
 
@@ -199,7 +199,7 @@ contract SortedCDPs is Ownable, ISortedCDPs {
      * @param _nextId Id of next node for the new insert position
      */
     function reInsert(address _id, uint256 _newICR, uint _price, address _prevId, address _nextId) external override {
-        _requireCallerIsBOorCDPM();
+        _requireCallerIsBOorTroveM();
         // List must contain the node
         require(contains(_id));
 
@@ -289,15 +289,15 @@ contract SortedCDPs is Ownable, ISortedCDPs {
             return isEmpty();
         } else if (_prevId == address(0)) {
             // `(null, _nextId)` is a valid insert position if `_nextId` is the head of the list
-            return data.head == _nextId && _ICR >= cdpManager.getCurrentICR(_nextId, _price);
+            return data.head == _nextId && _ICR >= troveManager.getCurrentICR(_nextId, _price);
         } else if (_nextId == address(0)) {
             // `(_prevId, null)` is a valid insert position if `_prevId` is the tail of the list
-            return data.tail == _prevId && _ICR <= cdpManager.getCurrentICR(_prevId, _price);
+            return data.tail == _prevId && _ICR <= troveManager.getCurrentICR(_prevId, _price);
         } else {
             // `(_prevId, _nextId)` is a valid insert position if they are adjacent nodes and `_ICR` falls between the two nodes' ICRs
             return data.nodes[_prevId].nextId == _nextId && 
-                   cdpManager.getCurrentICR(_prevId, _price) >= _ICR && 
-                   _ICR >= cdpManager.getCurrentICR(_nextId, _price);
+                   troveManager.getCurrentICR(_prevId, _price) >= _ICR && 
+                   _ICR >= troveManager.getCurrentICR(_nextId, _price);
         }
     }
 
@@ -308,7 +308,7 @@ contract SortedCDPs is Ownable, ISortedCDPs {
      */
     function _descendList(uint256 _ICR, uint _price, address _startId) internal view returns (address, address) {
         // If `_startId` is the head, check if the insert position is before the head
-        if (data.head == _startId && _ICR >= cdpManager.getCurrentICR(_startId, _price)) {
+        if (data.head == _startId && _ICR >= troveManager.getCurrentICR(_startId, _price)) {
             return (address(0), _startId);
         }
 
@@ -331,7 +331,7 @@ contract SortedCDPs is Ownable, ISortedCDPs {
      */
     function _ascendList(uint256 _ICR, uint _price, address _startId) internal view returns (address, address) {       
         // If `_startId` is the tail, check if the insert position is after the tail
-        if (data.tail == _startId && _ICR <= cdpManager.getCurrentICR(_startId, _price)) {
+        if (data.tail == _startId && _ICR <= troveManager.getCurrentICR(_startId, _price)) {
             return (_startId, address(0));
         }
 
@@ -358,14 +358,14 @@ contract SortedCDPs is Ownable, ISortedCDPs {
         address nextId = _nextId;
 
         if (prevId != address(0)) {
-            if (!contains(prevId) || _ICR > cdpManager.getCurrentICR(prevId, _price)) {
+            if (!contains(prevId) || _ICR > troveManager.getCurrentICR(prevId, _price)) {
                 // `prevId` does not exist anymore or now has a smaller ICR than the given ICR
                 prevId = address(0);
             }
         }
 
         if (nextId != address(0)) {
-            if (!contains(nextId) || _ICR < cdpManager.getCurrentICR(nextId, _price)) {
+            if (!contains(nextId) || _ICR < troveManager.getCurrentICR(nextId, _price)) {
                 // `nextId` does not exist anymore or now has a larger ICR than the given ICR
                 nextId = address(0);
             }
@@ -388,12 +388,12 @@ contract SortedCDPs is Ownable, ISortedCDPs {
 
     // --- 'require' functions ---
 
-    function _requireCallerIsCDPManager() internal view {
-        require(msg.sender == CDPManagerAddress, "SortedCDPs: Caller is not the CDPManager");
+    function _requireCallerIsTroveManager() internal view {
+        require(msg.sender == TroveManagerAddress, "SortedTroves: Caller is not the TroveManager");
     }
 
-    function _requireCallerIsBOorCDPM() internal view {
-        require(msg.sender == borrowerOperationsAddress || msg.sender == CDPManagerAddress,
-                "SortedCDPs: Caller is neither BO nor CDPM");
+    function _requireCallerIsBOorTroveM() internal view {
+        require(msg.sender == borrowerOperationsAddress || msg.sender == TroveManagerAddress,
+                "SortedTroves: Caller is neither BO nor TroveM");
     }
 }
