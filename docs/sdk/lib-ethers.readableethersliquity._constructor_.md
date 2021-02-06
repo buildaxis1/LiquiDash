@@ -9,7 +9,7 @@ Constructs a new instance of the `ReadableEthersLiquity` class
 <b>Signature:</b>
 
 ```typescript
-constructor(connection: LiquityConnection, userAddress?: string);
+constructor(connection: LiquityConnection);
 ```
 
 ## Parameters
@@ -17,5 +17,4 @@ constructor(connection: LiquityConnection, userAddress?: string);
 |  Parameter | Type | Description |
 |  --- | --- | --- |
 |  connection | [LiquityConnection](./lib-ethers.liquityconnection.md) |  |
-|  userAddress | string |  |
 
